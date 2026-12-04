@@ -87,10 +87,24 @@ test('distingue vagas do edital e adicionais nas três modalidades', async ({ pa
 
 test('a legenda explica os destaques e mantém estimativas distintas de nomeações', async ({ page }) => {
   const legend = page.locator('.appointment-legend');
-  await expect(legend).toContainText('nomeado por portaria');
-  await expect(legend).toContainText('possível desistência');
-  await expect(legend).toContainText('dentro das vagas ofertadas no edital');
-  await expect(legend).toContainText('vagas atuais que excedem o limite do edital');
+  const isBetweenPaginationAndSource = await page.locator('.positions-pagination:has(#contest-page)').evaluate(pagination => {
+    const legend = document.querySelector('.appointment-legend');
+    const source = document.querySelector('.competition-note');
+    return {
+      afterPagination: Boolean(pagination.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING),
+      beforeSource: Boolean(legend.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING)
+    };
+  });
+  expect(isBetweenPaginationAndSource).toEqual({ afterPagination: true, beforeSource: true });
+
+  const legendLines = legend.locator('li');
+  await expect(legendLines).toHaveCount(4);
+  await expect(legendLines).toHaveText([
+    'Linha azul-clara: nomeado por portaria.',
+    'Linha vermelho-clara: possível desistência.',
+    'Linha verde mais escura: não nomeado mas dentro das vagas ofertadas no edital.',
+    'Linha verde-clara: não nomeado mas dentro das vagas atuais que excedem o limite do edital.'
+  ]);
 
   await page.locator('#contest-career').selectOption({ label: `${reapplicationCareer} — REAPLICAÇÃO` });
   await expect(page.locator('#contest-stage')).toContainText('não são classificação oficial');
