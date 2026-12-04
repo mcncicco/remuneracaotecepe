@@ -125,7 +125,7 @@
   <script defer src="js/resultado-concurso.js?v=20261115-4"></script>
   <script defer src="js/resultado-reaplicacao.js?v=20261116-2"></script>
   <script defer src="js/nomeacoes-concurso.js?v=20261115-2"></script>
-  <script defer src="js/vagas-concurso.js?v=20261115-2"></script>
+  <script defer src="js/vagas-concurso.js?v=20261204-1"></script>
   <script defer src="js/classificacao-concurso.js?v=20261116-1"></script>
   <script defer src="js/controlador-site.js?v=20261117-8"></script>
   <script defer src="js/metricas-tempo-real.js?v=20261116-2"></script>
@@ -190,7 +190,7 @@
         <div class="field"><label for="contest-search">Nome</label><input id="contest-search" type="search" placeholder="Buscar candidato"></div>
       </div>
       <p class="competition-stage" id="contest-stage"></p>
-      <p class="appointment-legend"><span aria-hidden="true"></span>Linha azul-clara: nomeado por portaria.<span class="withdrawal-swatch" aria-hidden="true"></span>Linha vermelho-clara: possível desistência.<span class="vacancy-edital-swatch" aria-hidden="true"></span>Linha verde mais escura: não nomeado mas dentro das vagas ofertadas no edital.<span class="vacancy-swatch" aria-hidden="true"></span>Linha verde-clara: não nomeado mas dentro dos cargos vagos existentes.</p>
+      <p class="appointment-legend"><span aria-hidden="true"></span>Linha azul-clara: nomeado por portaria.<span class="withdrawal-swatch" aria-hidden="true"></span>Linha vermelho-clara: possível desistência.<span class="vacancy-edital-swatch" aria-hidden="true"></span>Linha verde mais escura: não nomeado mas dentro das vagas ofertadas no edital.<span class="vacancy-swatch" aria-hidden="true"></span>Linha verde-clara: não nomeado mas dentro das vagas atuais que excedem o limite do edital.</p>
       <div class="positions-summary"><p id="contest-count" role="status"></p></div>
       <div class="table-scroll" tabindex="0" aria-label="Resultados do concurso por cargo"><table class="competition-table"><thead><tr><th scope="col">CLASSIFICAÇÃO</th><th scope="col">NOME</th><th scope="col">NASCIMENTO</th><th scope="col">OBJETIVA</th><th scope="col">DISCURSIVA</th><th scope="col">TÍTULOS</th><th scope="col">NOTA FINAL</th><th scope="col">SITUAÇÃO</th></tr></thead><tbody id="contest-body"></tbody></table></div>
       <p class="table-hint">Deslize a tabela para ver todas as colunas.</p>
@@ -207,27 +207,27 @@
         <button class="statistics-tab" type="button" role="tab" id="tab-positions" aria-controls="panel-positions" aria-selected="false" tabindex="-1">Função por lotação</button>
       </div>
       <div class="statistics-panel" role="tabpanel" id="panel-vacancies" aria-labelledby="tab-vacancies" tabindex="0">
-        <div class="vacancies-heading"><h3>Cargos vagos por especialidade</h3><span class="vacancies-total">61 vagas no total</span></div>
+        <div class="vacancies-heading"><h3>Cargos vagos por especialidade</h3><span class="vacancies-total">73 vagas no total</span></div>
         <div class="table-scroll" tabindex="0" aria-label="Tabela de cargos vagos por especialidade">
           <table class="vacancies-table">
             <thead><tr><th scope="col">CARGO</th><th scope="col">ESPECIALIDADE</th><th scope="col">VAGAS</th><th scope="col">AC</th><th scope="col">PCD</th><th scope="col">PPP</th><th scope="col">TOTAL DO CARGO</th></tr></thead>
             <tbody>
-              <tr><th scope="rowgroup" rowspan="4">Auditor de Controle Externo</th><td class="specialty">Contas públicas</td><td>14</td><td>10</td><td>1</td><td>3</td><td class="career-total" rowspan="4">19</td></tr>
+              <tr><th scope="rowgroup" rowspan="4">Auditor de Controle Externo</th><td class="specialty">Contas públicas</td><td>18</td><td>13</td><td>1</td><td>4</td><td class="career-total" rowspan="4">24</td></tr>
               <tr><td class="specialty">Contas públicas de saúde</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-              <tr><td class="specialty">Obras públicas</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+              <tr><td class="specialty">Obras públicas</td><td>2</td><td>2</td><td>0</td><td>0</td></tr>
               <tr><td class="specialty">Tecnologia da Informação</td><td>4</td><td>2</td><td>1</td><td>1</td></tr>
             </tbody>
             <tbody>
-              <tr><th scope="rowgroup" rowspan="3">Analista de Controle Externo</th><td class="specialty">Contas públicas</td><td>22</td><td>17</td><td>1</td><td>4</td><td class="career-total" rowspan="3">24</td></tr>
-              <tr><td class="specialty">Obras públicas</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+              <tr><th scope="rowgroup" rowspan="3">Analista de Controle Externo</th><td class="specialty">Contas públicas</td><td>25</td><td>19</td><td>1</td><td>5</td><td class="career-total" rowspan="3">28</td></tr>
+              <tr><td class="specialty">Obras públicas</td><td>2</td><td>1</td><td>0</td><td>1</td></tr>
               <tr><td class="specialty">Tecnologia da Informação</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
             </tbody>
             <tbody>
-              <tr><th scope="rowgroup" rowspan="2">Analista de Gestão</th><td class="specialty">Administração</td><td>17</td><td>13</td><td>1</td><td>3</td><td class="career-total" rowspan="2">17</td></tr>
-              <tr><td class="specialty">Julgamento</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th scope="rowgroup" rowspan="2">Analista de Gestão</th><td class="specialty">Administração</td><td>19</td><td>14</td><td>1</td><td>4</td><td class="career-total" rowspan="2">20</td></tr>
+              <tr><td class="specialty">Julgamento</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
             </tbody>
             <tbody><tr><th scope="rowgroup">Procurador do Tribunal de Contas</th><td class="specialty">—</td><td>1</td><td>0</td><td>1</td><td>0</td><td class="career-total">1</td></tr></tbody>
-            <tfoot><tr><th scope="row" colspan="2">Total</th><td>61</td><td>43</td><td>6</td><td>12</td><td>61</td></tr></tfoot>
+            <tfoot><tr><th scope="row" colspan="2">Total</th><td>73</td><td>51</td><td>6</td><td>16</td><td>73</td></tr></tfoot>
           </table>
         </div>
         <p class="table-hint">Deslize a tabela para ver todas as colunas.</p>

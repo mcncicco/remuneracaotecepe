@@ -5,6 +5,28 @@ test.beforeEach(async ({ page }) => {
   await openTestPage(page);
 });
 
+test('exibe o quadro atualizado de cargos vagos e seus totais', async ({ page }) => {
+  const vacancies = page.locator('.vacancies-table');
+  await expect(page.locator('.vacancies-total')).toHaveText('73 vagas no total');
+  await expect(vacancies.locator('tbody tr')).toHaveCount(10);
+  const careerTotals = await vacancies.locator('tbody tr').evaluateAll(rows =>
+    Object.fromEntries([...new Map(rows.map(row => [
+      row.querySelector('th[scope="row"]').textContent,
+      row.querySelector('.career-total').textContent
+    ]))])
+  );
+  expect(careerTotals).toEqual({
+    'Auditor de Controle Externo': '24',
+    'Analista de Controle Externo': '28',
+    'Analista de Gestão': '20',
+    'Procurador do Tribunal de Contas': '1'
+  });
+  await expect(vacancies.locator('tfoot td')).toHaveText(['73', '51', '6', '16', '73']);
+
+  const zeroVacancyRow = vacancies.locator('tbody tr').filter({ hasText: 'Contas públicas de saúde' });
+  await expect(zeroVacancyRow.locator('td')).toHaveText(['Contas públicas de saúde', '0', '0', '0', '0', '24']);
+});
+
 test('filtra antes de agrupar e atualiza dimensões e totais', async ({ page }) => {
   await page.locator('#tab-staff').click();
   await page.locator('#positions-location').selectOption('Recife');

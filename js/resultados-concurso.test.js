@@ -76,6 +76,69 @@ assert.deepEqual(projectedVacancies.get(vacancyCandidates[2]), {
 });
 assert.equal(projectedVacancies.has(vacancyCandidates[3]), false);
 
+const fewerThanEdital = ContestRanking.assignVacancyTypes([
+  { classificacao: 1, situacao: 'Aprovado' },
+  { classificacao: 2, situacao: 'Aprovado' }
+], quotaGroups, {
+  vagas_quadro_ac: 1,
+  edital_vagas_ac: 2,
+  vagas_quadro_pcd: 0,
+  edital_vagas_pcd: 0,
+  vagas_quadro_ppp: 0,
+  edital_vagas_negros: 0
+}, () => false);
+assert.deepEqual(fewerThanEdital.get(fewerThanEdital.keys().next().value), {
+  types: ['Ampla'],
+  editalTypes: ['Ampla'],
+  additionalTypes: []
+});
+assert.equal(fewerThanEdital.size, 1);
+
+const expandedVacancies = [
+  { classificacao: 1, situacao: 'Aprovado' },
+  { classificacao: 2, situacao: 'Aprovado' },
+  { classificacao: 3, situacao: 'Aprovado' },
+  { classificacao: 4, situacao: 'Aprovado' }
+];
+const projectedExpandedVacancies = ContestRanking.assignVacancyTypes(expandedVacancies, quotaGroups, {
+  vagas_quadro_ac: 3,
+  edital_vagas_ac: 1,
+  vagas_quadro_pcd: 0,
+  edital_vagas_pcd: 0,
+  vagas_quadro_ppp: 0,
+  edital_vagas_negros: 0
+}, () => false);
+assert.deepEqual(projectedExpandedVacancies.get(expandedVacancies[0]), {
+  types: ['Ampla'],
+  editalTypes: ['Ampla'],
+  additionalTypes: []
+});
+for (const candidate of expandedVacancies.slice(1, 3)) {
+  assert.deepEqual(projectedExpandedVacancies.get(candidate), {
+    types: ['Ampla'],
+    editalTypes: [],
+    additionalTypes: ['Ampla']
+  });
+}
+assert.equal(projectedExpandedVacancies.has(expandedVacancies[3]), false);
+
+const appointedCandidate = { classificacao: 1, situacao: 'Aprovado' };
+const remainingCandidates = [
+  appointedCandidate,
+  { classificacao: 2, situacao: 'Aprovado' },
+  { classificacao: 3, situacao: 'Aprovado' }
+];
+const projectedRemainingCandidates = ContestRanking.assignVacancyTypes(remainingCandidates, quotaGroups, {
+  vagas_quadro_ac: 2,
+  edital_vagas_ac: 1,
+  vagas_quadro_pcd: 0,
+  edital_vagas_pcd: 0,
+  vagas_quadro_ppp: 0,
+  edital_vagas_negros: 0
+}, candidate => candidate === appointedCandidate);
+assert.equal(projectedRemainingCandidates.has(appointedCandidate), false);
+assert.equal(projectedRemainingCandidates.size, 2);
+
 const data = vm.runInNewContext(`${readProjectFile('resultado-concurso.js')}\ncontestData`);
 assert.deepEqual(Array.from(data, career => career.resultados.length), [135, 87, 73, 34, 155, 25]);
 for (const career of data) {
@@ -185,7 +248,16 @@ assert.deepEqual(vacancies.reduce((totals, vacancy) => ({
   ampla: totals.ampla + vacancy.vagas_quadro_ac,
   pcd: totals.pcd + vacancy.vagas_quadro_pcd,
   negro: totals.negro + vacancy.vagas_quadro_ppp
-}), { total: 0, ampla: 0, pcd: 0, negro: 0 }), { total: 61, ampla: 43, pcd: 6, negro: 12 });
+}), { total: 0, ampla: 0, pcd: 0, negro: 0 }), { total: 73, ampla: 51, pcd: 6, negro: 16 });
+assert.deepEqual(vacancies.reduce((totals, vacancy) => {
+  totals[vacancy.cargo] = (totals[vacancy.cargo] || 0) + vacancy.vagas_quadro_total;
+  return totals;
+}, {}), {
+  'Auditor de Controle Externo': 24,
+  'Analista de Controle Externo': 28,
+  'Analista de Gestão': 20,
+  'Procurador do Tribunal de Contas': 1
+});
 assert.deepEqual(vacancies.reduce((totals, vacancy) => ({
   total: totals.total + vacancy.edital_total_sem_cr,
   ampla: totals.ampla + vacancy.edital_vagas_ac,

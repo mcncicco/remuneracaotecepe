@@ -279,6 +279,27 @@ test('vacancy counts used by the site match the CSV and displayed vacancy table'
     }
     return row;
   });
+  dataRows.forEach(row => {
+    const modalityTotal = ['vagas_quadro_ac', 'vagas_quadro_pcd', 'vagas_quadro_ppp']
+      .reduce((sum, column) => sum + parseNumber(row[column]), 0);
+    checkNumber(modalityTotal, parseNumber(row.vagas_quadro_total), 'Vacancy modality row total');
+  });
+  const careerTotals = dataRows.reduce((totals, row) => {
+    totals[row.cargo] = (totals[row.cargo] || 0) + parseNumber(row.vagas_quadro_total);
+    return totals;
+  }, {});
+  checkEqual(JSON.stringify(careerTotals), JSON.stringify({
+    'Auditor de Controle Externo': 24,
+    'Analista de Controle Externo': 28,
+    'Analista de Gestão': 20,
+    'Procurador do Tribunal de Contas': 1
+  }), 'Vacancy career totals');
+  const currentTotals = ['vagas_quadro_total', 'vagas_quadro_ac', 'vagas_quadro_pcd', 'vagas_quadro_ppp']
+    .map(column => dataRows.reduce((sum, row) => sum + parseNumber(row[column]), 0));
+  checkEqual(JSON.stringify(currentTotals), JSON.stringify([73, 51, 6, 16]), 'Current vacancy totals');
+  const editalTotals = ['edital_total_sem_cr', 'edital_vagas_ac', 'edital_vagas_pcd', 'edital_vagas_negros']
+    .map(column => dataRows.reduce((sum, row) => sum + parseNumber(row[column]), 0));
+  checkEqual(JSON.stringify(editalTotals), JSON.stringify([59, 36, 10, 13]), 'Original edital totals');
 
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const table = html.match(/<table class="vacancies-table">([\s\S]*?)<\/table>/);

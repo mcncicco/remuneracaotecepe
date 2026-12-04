@@ -13,7 +13,9 @@ const officialResults = [
     { classificacao: 9, nome: 'Heitor Cruz', nascimento: '09/09/2001', objetiva: 67, discursiva: 20, titulos: null, final: 87, situacao: 'Aprovado' },
     { classificacao: 10, nome: 'Iara Freitas', nascimento: '10/10/2001', objetiva: 66, discursiva: 20, titulos: null, final: 86, situacao: 'Aprovado' },
     { classificacao: 11, nome: 'João Dias', nascimento: '11/11/2001', objetiva: 65, discursiva: 20, titulos: null, final: 85, situacao: 'Aprovado' },
-    { classificacao: 12, nome: 'Kátia Luz', nascimento: '12/12/2001', objetiva: 64, discursiva: 20, titulos: null, final: 84, situacao: 'Aprovado' }
+    { classificacao: 12, nome: 'Kátia Luz', nascimento: '12/12/2001', objetiva: 64, discursiva: 20, titulos: null, final: 84, situacao: 'Aprovado' },
+    { classificacao: 13, nome: 'Luan PCD', nascimento: '13/01/2002', objetiva: 63, discursiva: 20, titulos: null, final: 83, situacao: 'Aprovado PCD' },
+    { classificacao: 14, nome: 'Mara Negro', nascimento: '14/01/2002', objetiva: 62, discursiva: 20, titulos: null, final: 82, situacao: 'Aprovado Negro' }
 ];
 
 const careerNames = [
@@ -75,10 +77,10 @@ const fakeVacancies = vacancyCareers.map(([cargo, especialidade]) => ({
 Object.assign(
   fakeVacancies.find(vacancy => vacancy.cargo === 'Analista de Controle Externo' && vacancy.especialidade === 'Contas Públicas'),
   {
-    vagas_quadro_total: 4,
-    vagas_quadro_ac: 2,
-    vagas_quadro_pcd: 1,
-    vagas_quadro_ppp: 1,
+    vagas_quadro_total: 9,
+    vagas_quadro_ac: 3,
+    vagas_quadro_pcd: 3,
+    vagas_quadro_ppp: 3,
     edital_vagas_ac: 2,
     edital_vagas_pcd: 1,
     edital_vagas_negros: 1
