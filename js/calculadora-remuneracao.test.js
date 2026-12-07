@@ -42,4 +42,17 @@ assert.deepEqual(revisedCeilingScenario.map(result => result.net.toFixed(2)), ['
 const revisedOldRegime = calculate({ ...defaults, time: 7, qualification: 0, prevcom: false });
 assert.deepEqual(revisedOldRegime.map(result => result.ceilingReduction.toFixed(2)), ['8532.81', '1345.77', '0.00']);
 assert.deepEqual(revisedOldRegime.map(result => result.tax.toFixed(2)), ['8659.21', '8935.91', '7074.19']);
+const indemnityOptions = { ...defaults, time: 2, location: 1, field: true, health50: true };
+const withoutInflation = calculate(indemnityOptions);
+const withInflation = calculate({ ...indemnityOptions, inflation: true });
+withInflation.forEach((result, index) => {
+	assert.equal(result.basePay, withoutInflation[index].basePay * 1.05);
+	assert.equal(result.incentive, withoutInflation[index].incentive * 1.05);
+	['health', 'food', 'field', 'location'].forEach(benefit => {
+		assert.equal(result[benefit], withoutInflation[index][benefit], `${benefit} changed with inflation for ${result.name}`);
+	});
+});
+assert.notEqual(calculate({ ...indemnityOptions, health50: false })[0].health, withoutInflation[0].health);
+assert.notEqual(calculate({ ...indemnityOptions, field: false })[0].field, withoutInflation[0].field);
+assert.notEqual(calculate({ ...indemnityOptions, location: 0 })[1].location, withoutInflation[1].location);
 console.log('Cálculos do simulador verificados.');
