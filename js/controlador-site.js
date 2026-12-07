@@ -56,26 +56,27 @@ function render() {
     ['row', 'Gratificação de incentivo', 'incentive'],
     ['row', 'Adicional de qualificação', 'qualification'],
     ['row', 'Função gratificada', 'position'],
-    ['section', options.oldRegime ? 'Descontos · Regime antigo' : 'Descontos · FUNAFIN + PREVCOM', 'deductions'],
-    ['row', 'Abate teto', 'ceilingReduction'],
-    ['row', 'Contribuição previdenciária', 'pension'],
-    ['row', 'PREVCOM-PE', 'prevcom'],
-    ['row', 'Imposto de renda (IRPF)', 'tax'],
     ['section', 'Rendimentos indenizatórios', 'benefits'],
     ['row', 'Auxílio-saúde', 'health'],
     ['row', 'Auxílio-alimentação', 'food'],
     ['row', 'Verba indenizatória de campo', 'field'],
     ['row', 'Auxílio por local de exercício', 'location'],
-    ['total', 'Total líquido a receber', 'net']
+    ['section', 'Descontos', 'deductions'],
+    ['row', 'Abate teto', 'ceilingReduction'],
+    ['row', 'Contribuição previdenciária', 'pension'],
+    ['row', 'PREVCOM-PE', 'prevcom'],
+    ['row', 'Imposto de renda (IRPF)', 'tax'],
+    ['total', 'Total Bruto', result => (Math.round(result.gross * 100) + Math.round(result.benefits * 100)) / 100],
+    ['total', 'Total líquido', 'net']
   ];
-  document.querySelector('#breakdown-body').innerHTML = rows.map(([type, label, key]) => `<tr class="${type}"><th scope="row">${label}</th>${results.map(result => `<td>${formatNumber.format(result[key])}</td>`).join('')}</tr>`).join('');
+  document.querySelector('#breakdown-body').innerHTML = rows.map(([type, label, value]) => `<tr class="${type}"><th scope="row">${label}</th>${results.map(result => `<td>${formatNumber.format(typeof value === 'function' ? value(result) : result[value])}</td>`).join('')}</tr>`).join('');
 }
 
 form.addEventListener('input', event => {
-  if (event.target.checked && event.target.id === 'oldRegime') {
-    document.getElementById('prevcom').checked = false;
-  } else if (event.target.checked && event.target.id === 'prevcom') {
-    document.getElementById('oldRegime').checked = false;
+  if (event.target.id === 'oldRegime') {
+    document.getElementById('prevcom').checked = !event.target.checked;
+  } else if (event.target.id === 'prevcom') {
+    document.getElementById('oldRegime').checked = !event.target.checked;
   }
   render();
 });

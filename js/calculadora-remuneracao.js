@@ -24,11 +24,11 @@ const SalaryCalculator = (() => {
       const pension = options.oldRegime ? gross * 0.14 : options.rgps * 0.14;
       const tax = (gross - ceilingReduction - pension - (options.oldRegime ? 0 : prevcom)) * 0.275 - options.taxDeduction;
       const deductions = pension + prevcom + tax + (options.oldRegime ? 0 : ceilingReduction);
-      const healthNominal = Math.max((basePay + incentive) * 0.06, options.ceiling * 0.9025 * 0.042);
+      const healthNominal = Math.max((originalBasePay + originalIncentive) * 0.06, options.ceiling * 0.9025 * 0.042);
       const health = Math.max(healthNominal * (options.health50 ? 1.5 : 1), 1757.51);
       const food = 2246;
       const field = options.field && index !== 2 ? options.fieldAmount : 0;
-      const location = Math.min(locations[options.location][2], locations[options.location][1] * basePay);
+      const location = Math.min(locations[options.location][2], locations[options.location][1] * originalBasePay);
       const benefits = health + food + field + location;
       return { ...career, grade: `${career.prefix}-${career.start + options.time}`, basePay, incentive, qualification, position, gross, ceilingReduction, pension, prevcom, tax, deductions, health, food, field, location, benefits, net: gross + benefits - deductions };
     });
