@@ -214,7 +214,7 @@ test('final contest data displayed by the site matches its consolidated CSV', ()
 
 test('reapplication data displayed by the site matches the CSVs and screening results', () => {
   const objectiveRows = readCsv('resultado-objetiva-reaplicacao-2025.csv');
-  const discursiveRows = readCsv('resultado-discursiva-preliminar-reaplicacao-2025.csv');
+  const discursiveRows = readCsv('resultado-discursiva-definitivo-reaplicacao-2025.csv');
   const heteroRows = readCsv('resultado-definitivo-heteroidentificacao.csv');
   const medicalRows = readCsv('resultado-definitivo-pericia-medica.csv');
   const objectiveByKey = indexCandidates(objectiveRows, row => candidateKey(row[csvColumns.career], row[csvColumns.name], row[csvColumns.birth]), 'objective CSV');
@@ -240,10 +240,10 @@ test('reapplication data displayed by the site matches the CSVs and screening re
 
     const discursive = discursiveByKey.get(key);
     if (discursive) {
-      checkEqual(canonicalStatus(row[csvColumns.situation]), canonicalStatus(discursive[csvColumns.situation]), 'Objective/discursive situation');
+      checkEqual(canonicalStatus(discursive[csvColumns.situation]), expectedFinalStatus(row, heteroidentification, medicalExamination), 'Definitive discursive quota status');
       checkNumber(displayed.result.discursiva, parseNumber(discursive['Nota discursiva']), 'Reapplication written score');
     } else {
-      checkEqual(displayed.result.discursiva, null, 'Missing preliminary written score');
+      checkEqual(displayed.result.discursiva, null, 'Missing definitive written score');
     }
   });
 

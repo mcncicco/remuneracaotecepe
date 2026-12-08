@@ -553,7 +553,7 @@ function renderContest() {
     ['Nome.', 'Nome do candidato'],
     ['Nasc.', 'Data de nascimento'],
     ['Obj.', isReapplication ? 'Nota objetiva definitiva' : 'Nota objetiva'],
-    ['Dis.', isReapplication ? 'Nota discursiva preliminar' : 'Nota discursiva'],
+    ['Dis.', isReapplication ? 'Nota discursiva definitiva' : 'Nota discursiva'],
     ['Tit.', 'Nota de títulos'],
     ['N. Fin.', isReapplication ? 'Nota final estimada' : 'Nota final'],
     ['Situação', 'Situação do candidato']

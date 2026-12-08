@@ -45,7 +45,8 @@ foreach ($entry in $written) {
     $registration = $entry.$registrationColumn.Trim()
     if (-not $registration -or $writtenById.ContainsKey($registration) -or -not $objectiveById.ContainsKey($registration)) { throw 'Inscricao da discursiva vazia, duplicada ou ausente na objetiva.' }
     $original = $objectiveById[$registration]
-    if ($entry.$roleColumn -ne $original.$roleColumn -or $entry.Nome -cne $original.Nome -or $entry.Nascimento -ne $original.Nascimento -or (ConvertTo-DisplayStatus $entry.$statusColumn) -cne (ConvertTo-DisplayStatus $original.$statusColumn)) { throw 'Dados divergentes entre objetiva e discursiva.' }
+    if ($entry.$roleColumn -ne $original.$roleColumn -or $entry.Nome -cne $original.Nome -or $entry.Nascimento -ne $original.Nascimento) { throw 'Dados divergentes entre objetiva e discursiva.' }
+    $null = ConvertTo-DisplayStatus $entry.$statusColumn
     $writtenById[$registration] = $entry
 }
 
@@ -76,6 +77,12 @@ function Resolve-QuotaStatus([string]$Status, [string]$Registration, [hashtable]
 
 $heteroidentificationById = New-StageIndex $heteroidentification 'heteroidentificacao'
 $medicalExaminationById = New-StageIndex $medicalExamination 'pericia medica'
+foreach ($entry in $written) {
+    $registration = $entry.$registrationColumn.Trim()
+    $objectiveEntry = $objectiveById[$registration]
+    $expectedStatus = Resolve-QuotaStatus $objectiveEntry.$statusColumn $registration $heteroidentificationById $medicalExaminationById
+    if ((ConvertTo-DisplayStatus $entry.$statusColumn) -cne $expectedStatus) { throw 'Situacao da discursiva definitiva diverge dos resultados finais das cotas.' }
+}
 $notQualifiedPpp = "$notQualified PPP"
 $notQualifiedPcd = "$notQualified PCD"
 $periciaLabel = 'Per' + [char]0x00ED + 'cia'

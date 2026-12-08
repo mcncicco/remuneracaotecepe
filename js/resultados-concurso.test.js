@@ -165,10 +165,10 @@ assert.equal(data[5].resultados[0].final, 102.5);
 
 const reapplication = vm.runInNewContext(`${readProjectFile('resultado-reaplicacao.js')}\ncontestReapplicationData`);
 const expected = new Map([
-  ['ANALISTA DE CONTROLE EXTERNO-CONTAS PÚBLICAS', [765, 306]],
-  ['ANALISTA DE GESTÃO-ADMINISTRAÇÃO', [1533, 66]],
-  ['AUDITOR DE CONTROLE EXTERNO-CONTAS PÚBLICAS', [862, 227]],
-  ['AUDITOR DE CONTROLE EXTERNO-TECNOLOGIA DA INFORMAÇÃO', [245, 131]]
+  ['ANALISTA DE CONTROLE EXTERNO-CONTAS PÚBLICAS', [765, 277]],
+  ['ANALISTA DE GESTÃO-ADMINISTRAÇÃO', [1533, 85]],
+  ['AUDITOR DE CONTROLE EXTERNO-CONTAS PÚBLICAS', [862, 209]],
+  ['AUDITOR DE CONTROLE EXTERNO-TECNOLOGIA DA INFORMAÇÃO', [245, 116]]
 ]);
 assert.equal(reapplication.length, expected.size);
 for (const career of reapplication) {
@@ -215,7 +215,7 @@ const leonCareer = rankedReapplication.find(career => career.cargo === 'ANALISTA
 const leon = leonCareer.resultados.find(result => result.nome === 'Léon Denizard Almeida Maia de Oliveira');
 assert.deepEqual(JSON.parse(JSON.stringify(ContestRanking.findOtherPlacements(rankedReapplication, leonCareer, leon))), [
   { cargo: 'AUDITOR DE CONTROLE EXTERNO-CONTAS PÚBLICAS', classificacao: 11 },
-  { cargo: 'ANALISTA DE CONTROLE EXTERNO-CONTAS PÚBLICAS', classificacao: 18 }
+  { cargo: 'ANALISTA DE CONTROLE EXTERNO-CONTAS PÚBLICAS', classificacao: 19 }
 ]);
 const analystTechnology = allRankedCareers.find(career => career.cargo === 'ANALISTA DE CONTROLE EXTERNO-TECNOLOGIA DA INFORMAÇÃO');
 const andre = analystTechnology.resultados.find(result => result.nome === 'André Vitor de Almeida Palhares');
