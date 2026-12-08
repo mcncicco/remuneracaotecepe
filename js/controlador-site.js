@@ -565,7 +565,7 @@ function renderContest() {
     button.setAttribute('aria-label', `${description}; ordenar`);
   });
   document.querySelector('#contest-stage').textContent = isReapplication
-    ? 'Reaplicação: nota final e colocação estimadas pela soma das notas, com desempate por idade; não são classificação oficial e podem mudar após recursos. Candidatos sem nota da discursiva não são classificados. A indicação de vagas é uma projeção separada por fase, baseada nas cotas reconhecidas e nos quantitativos do edital e do quadro atual; não representa nomeação. A situação exibida combina a objetiva definitiva com os resultados definitivos de heteroidentificação e perícia médica.'
+    ? 'Reaplicação: nota final e colocação estimadas pela soma das notas, com desempate por idade e, em empate exato, pela ordem do resultado final oficial; não são classificação oficial e podem mudar após recursos. Candidatos sem nota da discursiva não são classificados. A indicação de vagas é uma projeção separada por fase, baseada nas cotas reconhecidas e nos quantitativos do edital e do quadro atual; não representa nomeação. A situação exibida combina a objetiva definitiva com os resultados definitivos de heteroidentificação e perícia médica.'
     : 'Resultado final com homologação parcial, conforme documento fornecido de 1º de setembro de 2026.';
   const selectedStatuses = contestStatus.value === 'Aprovado PCD' || contestStatus.value === 'Aprovado Negro'
     ? [contestStatus.value, 'Aprovado PCD/Negro']

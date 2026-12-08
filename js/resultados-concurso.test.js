@@ -13,15 +13,19 @@ const countStatuses = results => results.reduce((counts, result) => {
 
 const sample = [
   { nascimento: '01/01/2000', objetiva: 60, discursiva: 18.5 },
-  { nascimento: '01/01/1980', objetiva: 59, discursiva: 19.5 },
-  { nascimento: '01/01/1980', objetiva: 58, discursiva: 20.5 },
+  { nascimento: '01/01/1980', objetiva: 59, discursiva: 19.5, ordemDesempate: 2 },
+  { nascimento: '01/01/1980', objetiva: 58, discursiva: 20.5, ordemDesempate: 1 },
   { nascimento: '01/01/1990', objetiva: 70, discursiva: 8 },
   { nascimento: '01/01/1970', objetiva: 90, discursiva: null }
 ];
 const ranked = calculate(sample);
-assert.deepEqual(ranked.map(result => result.classificacao), [3, 1, 1, 4, null]);
+assert.deepEqual(ranked.map(result => result.classificacao), [3, 2, 1, 4, null]);
 assert.deepEqual(ranked.map(result => result.final), [78.5, 78.5, 78.5, 78, null]);
 assert.equal(sample[0].classificacao, undefined);
+assert.deepEqual(calculate([
+  { nascimento: '01/01/1980', objetiva: 50, discursiva: 10 },
+  { nascimento: '01/01/1980', objetiva: 50, discursiva: 10 }
+]).map(result => result.classificacao), [1, 1]);
 const quotaGroups = [
   { field: 'vagas_quadro_ac', editalField: 'edital_vagas_ac', label: 'Ampla', statuses: new Set(['Aprovado']) },
   { field: 'vagas_quadro_pcd', editalField: 'edital_vagas_pcd', label: 'PCD', statuses: new Set(['Aprovado PCD', 'Aprovado PCD/Negro']) },
@@ -185,19 +189,27 @@ for (const career of reapplication) {
     assert.ok(statuses.has(result.situacao));
     assert.ok(Array.isArray(result.observacoes));
     assert.ok(result.observacoes.every(observation => ['Não enquadrado PPP', 'Não enquadrado PCD', 'Ausente Heteroidentificação', 'Ausente Perícia PCD'].includes(observation)));
-    assert.deepEqual(Object.keys(result).sort(), ['classificacao', 'discursiva', 'final', 'nascimento', 'nome', 'objetiva', 'observacoes', 'situacao', 'titulos']);
+    assert.deepEqual(Object.keys(result).sort(), ['classificacao', 'discursiva', 'final', 'nascimento', 'nome', 'objetiva', 'observacoes', 'ordemDesempate', 'situacao', 'titulos']);
+    assert.equal(result.ordemDesempate === null, result.discursiva === null);
   });
   const calculated = calculate(career.resultados);
   const scored = calculated.filter(result => result.discursiva !== null);
+  const orderedScored = [...scored].sort((first, second) => first.ordemDesempate - second.ordemDesempate);
+  orderedScored.forEach((result, index) => assert.equal(result.ordemDesempate, index + 1));
   calculated.forEach(result => {
     if (result.discursiva === null) {
       assert.equal(result.final, null);
       assert.equal(result.classificacao, null);
+      assert.equal(result.ordemDesempate, null);
       return;
     }
     assert.equal(result.final, (Math.round(result.objetiva * 100) + Math.round(result.discursiva * 100)) / 100);
     const birth = result.nascimento.split('/').reverse().join('-');
-    const ahead = scored.filter(other => other.final > result.final || (other.final === result.final && other.nascimento.split('/').reverse().join('-') < birth)).length;
+    const ahead = scored.filter(other =>
+      other.final > result.final ||
+      (other.final === result.final && other.nascimento.split('/').reverse().join('-') < birth) ||
+      (other.final === result.final && other.nascimento === result.nascimento && other.ordemDesempate < result.ordemDesempate)
+    ).length;
     assert.equal(result.classificacao, ahead + 1);
   });
   expected.delete(career.cargo);

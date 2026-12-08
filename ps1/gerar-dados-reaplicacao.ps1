@@ -6,13 +6,16 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$HeteroidentificacaoCsv,
     [Parameter(Mandatory = $true)]
-    [string]$PericiaCsv
+    [string]$PericiaCsv,
+    [Parameter(Mandatory = $true)]
+    [string]$ResultadoFinalCsv
 )
 
 $roleColumn = 'Cargo / ' + [char]0x00C1 + 'rea'
 $registrationColumn = 'Inscri' + [char]0x00E7 + [char]0x00E3 + 'o'
 $statusColumn = 'Situa' + [char]0x00E7 + [char]0x00E3 + 'o'
 $stageResultColumn = 'Resultado da etapa'
+$officialRankColumn = 'Classifica' + [char]0x00E7 + [char]0x00E3 + 'o oficial'
 $notQualified = 'N' + [char]0x00E3 + 'o enquadrado'
 $validStageResults = @('Enquadrado', $notQualified, 'Ausente')
 $objective = @(Import-Csv -LiteralPath $ObjetivaCsv -Delimiter ';' -Encoding UTF8)
@@ -21,6 +24,10 @@ $heteroidentification = @(Import-Csv -LiteralPath $HeteroidentificacaoCsv -Delim
 $medicalExamination = @(Import-Csv -LiteralPath $PericiaCsv -Delimiter ';' -Encoding UTF8)
 if ($objective.Count -eq 0 -or $written.Count -eq 0 -or $heteroidentification.Count -eq 0 -or $medicalExamination.Count -eq 0 -or $objective[0].PSObject.Properties.Name -notcontains $roleColumn -or $written[0].PSObject.Properties.Name -notcontains $roleColumn -or $objective[0].PSObject.Properties.Name -notcontains $registrationColumn -or $written[0].PSObject.Properties.Name -notcontains $registrationColumn -or $objective[0].PSObject.Properties.Name -notcontains $statusColumn -or $written[0].PSObject.Properties.Name -notcontains $statusColumn -or $objective[0].PSObject.Properties.Name -notcontains 'Nota objetiva' -or $written[0].PSObject.Properties.Name -notcontains 'Nota discursiva' -or $heteroidentification[0].PSObject.Properties.Name -notcontains $registrationColumn -or $medicalExamination[0].PSObject.Properties.Name -notcontains $registrationColumn -or $heteroidentification[0].PSObject.Properties.Name -notcontains $stageResultColumn -or $medicalExamination[0].PSObject.Properties.Name -notcontains $stageResultColumn) {
     throw 'Os CSVs estao vazios ou nao possuem as colunas necessarias.'
+}
+$officialResults = @(Import-Csv -LiteralPath $ResultadoFinalCsv -Delimiter ';' -Encoding UTF8)
+if ($officialResults.Count -eq 0 -or $officialResults[0].PSObject.Properties.Name -notcontains $roleColumn -or $officialResults[0].PSObject.Properties.Name -notcontains $registrationColumn -or $officialResults[0].PSObject.Properties.Name -notcontains 'Nome' -or $officialResults[0].PSObject.Properties.Name -notcontains 'Nascimento' -or $officialResults[0].PSObject.Properties.Name -notcontains 'Nota objetiva' -or $officialResults[0].PSObject.Properties.Name -notcontains 'Nota discursiva' -or $officialResults[0].PSObject.Properties.Name -notcontains $statusColumn -or $officialResults[0].PSObject.Properties.Name -notcontains $officialRankColumn) {
+    throw 'O CSV do resultado final esta vazio ou nao possui as colunas necessarias.'
 }
 
 function ConvertTo-DisplayStatus([string]$Status) {
@@ -77,11 +84,45 @@ function Resolve-QuotaStatus([string]$Status, [string]$Registration, [hashtable]
 
 $heteroidentificationById = New-StageIndex $heteroidentification 'heteroidentificacao'
 $medicalExaminationById = New-StageIndex $medicalExamination 'pericia medica'
+$culture = [System.Globalization.CultureInfo]::GetCultureInfo('pt-BR')
 foreach ($entry in $written) {
     $registration = $entry.$registrationColumn.Trim()
     $objectiveEntry = $objectiveById[$registration]
     $expectedStatus = Resolve-QuotaStatus $objectiveEntry.$statusColumn $registration $heteroidentificationById $medicalExaminationById
     if ((ConvertTo-DisplayStatus $entry.$statusColumn) -cne $expectedStatus) { throw 'Situacao da discursiva definitiva diverge dos resultados finais das cotas.' }
+}
+$officialById = @{}
+$officialRanksByCareer = @{}
+foreach ($entry in $officialResults) {
+    $registration = $entry.$registrationColumn.Trim()
+    if (-not $registration -or $officialById.ContainsKey($registration) -or -not $writtenById.ContainsKey($registration)) { throw 'Inscricao do resultado final vazia, duplicada ou ausente na discursiva definitiva.' }
+    $objectiveEntry = $objectiveById[$registration]
+    $writtenEntry = $writtenById[$registration]
+    if ($entry.$roleColumn -ne $objectiveEntry.$roleColumn -or $entry.Nome -cne $objectiveEntry.Nome -or $entry.Nascimento -ne $objectiveEntry.Nascimento) { throw 'Dados divergentes entre resultado final e objetiva.' }
+    $officialObjective = [decimal]0
+    $officialWritten = [decimal]0
+    $rank = 0
+    if (-not [decimal]::TryParse($entry.'Nota objetiva', [System.Globalization.NumberStyles]::Number, $culture, [ref]$officialObjective) -or -not [decimal]::TryParse($entry.'Nota discursiva', [System.Globalization.NumberStyles]::Number, $culture, [ref]$officialWritten) -or -not [int]::TryParse($entry.$officialRankColumn, [ref]$rank) -or $rank -lt 1) {
+        throw 'Nota ou classificacao invalida no resultado final.'
+    }
+    $sourceObjective = [decimal]0
+    $sourceWritten = [decimal]0
+    if (-not [decimal]::TryParse($objectiveEntry.'Nota objetiva', [System.Globalization.NumberStyles]::Number, $culture, [ref]$sourceObjective) -or -not [decimal]::TryParse($writtenEntry.'Nota discursiva', [System.Globalization.NumberStyles]::Number, $culture, [ref]$sourceWritten)) {
+        throw 'Nota invalida nas fontes da objetiva ou discursiva.'
+    }
+    if ($officialObjective -ne $sourceObjective -or $officialWritten -ne $sourceWritten) { throw 'Notas do resultado final divergem das fontes definitivas.' }
+    if ((ConvertTo-DisplayStatus $entry.$statusColumn) -cne (Resolve-QuotaStatus $objectiveEntry.$statusColumn $registration $heteroidentificationById $medicalExaminationById)) { throw 'Situacao do resultado final diverge dos resultados definitivos das cotas.' }
+    if (-not $officialRanksByCareer.ContainsKey($entry.$roleColumn)) { $officialRanksByCareer[$entry.$roleColumn] = @{} }
+    if ($officialRanksByCareer[$entry.$roleColumn].ContainsKey($rank)) { throw 'Classificacao oficial duplicada no mesmo cargo.' }
+    $officialRanksByCareer[$entry.$roleColumn][$rank] = $true
+    $officialById[$registration] = $entry
+}
+if ($officialResults.Count -ne $written.Count) { throw 'A quantidade de resultados finais diverge da discursiva definitiva.' }
+foreach ($career in $officialRanksByCareer.Keys) {
+    $ranks = @($officialRanksByCareer[$career].Keys | Sort-Object { [int]$_ })
+    for ($index = 0; $index -lt $ranks.Count; $index++) {
+        if ([int]$ranks[$index] -ne $index + 1) { throw 'Classificacao oficial fora de sequencia.' }
+    }
 }
 $notQualifiedPpp = "$notQualified PPP"
 $notQualifiedPcd = "$notQualified PCD"
@@ -90,7 +131,6 @@ $heteroidentificationLabel = 'Heteroidentifica' + [char]0x00E7 + [char]0x00E3 + 
 $absentPpp = "Ausente $heteroidentificationLabel"
 $absentPcd = "Ausente $periciaLabel PCD"
 
-$culture = [System.Globalization.CultureInfo]::GetCultureInfo('pt-BR')
 $data = @(
     foreach ($career in ($objective | Group-Object $roleColumn)) {
         $results = @(
@@ -107,6 +147,8 @@ $data = @(
                     $writtenScore = $value
                 }
                 $status = Resolve-QuotaStatus $entry.$statusColumn $registration $heteroidentificationById $medicalExaminationById
+                $officialRank = $null
+                if ($writtenById.ContainsKey($registration)) { $officialRank = [int]$officialById[$registration].$officialRankColumn }
                 $observations = @()
                 if ($heteroidentificationById.ContainsKey($registration)) {
                     $stageResult = $heteroidentificationById[$registration].$stageResultColumn
@@ -118,7 +160,7 @@ $data = @(
                     if ($stageResult -eq $notQualified) { $observations += $notQualifiedPcd }
                     elseif ($stageResult -eq 'Ausente') { $observations += $absentPcd }
                 }
-                [pscustomobject]@{ classificacao = $null; nome = $entry.Nome; nascimento = $entry.Nascimento; objetiva = $score; discursiva = $writtenScore; titulos = $null; final = $null; situacao = $status; observacoes = $observations }
+                [pscustomobject]@{ classificacao = $null; nome = $entry.Nome; nascimento = $entry.Nascimento; objetiva = $score; discursiva = $writtenScore; titulos = $null; final = $null; ordemDesempate = $officialRank; situacao = $status; observacoes = $observations }
             }
         )
         [pscustomobject]@{ cargo = $career.Name; fase = 'reaplicacao'; resultados = $results }

@@ -8,6 +8,7 @@
 /csv/indenizacoes-servidores.csv
 /csv/sc_csv_*.csv
 /pdf/*.pdf
+/csv/resultado-final-reaplicacao-2025.csv
 /node_modules/
 /__pycache__/
 *.py[cod]

@@ -9,11 +9,17 @@ const ContestRanking = (() => {
       const byScore = second.final - first.final;
       const firstBirth = first.nascimento.split('/').reverse().join('-');
       const secondBirth = second.nascimento.split('/').reverse().join('-');
-      return byScore || firstBirth.localeCompare(secondBirth);
+      const byOfficialTieBreak = Number.isFinite(first.ordemDesempate) && Number.isFinite(second.ordemDesempate)
+        ? first.ordemDesempate - second.ordemDesempate
+        : 0;
+      return byScore || firstBirth.localeCompare(secondBirth) || byOfficialTieBreak;
     });
     ranked.forEach((result, index) => {
       const previous = ranked[index - 1];
-      result.classificacao = previous && result.final === previous.final && result.nascimento === previous.nascimento ? previous.classificacao : index + 1;
+      const hasOfficialTieBreak = Number.isFinite(result.ordemDesempate) && previous && Number.isFinite(previous.ordemDesempate);
+      result.classificacao = previous && result.final === previous.final && result.nascimento === previous.nascimento && !hasOfficialTieBreak
+        ? previous.classificacao
+        : index + 1;
     });
     return updated;
   }
