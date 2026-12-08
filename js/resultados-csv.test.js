@@ -141,6 +141,17 @@ function canonicalStatus(value) {
   throw new Error('Unsupported candidate situation');
 }
 
+function expectedFinalStatus(row, heteroidentification, medicalExamination) {
+  const status = canonicalStatus(row[csvColumns.situation]);
+  const inscription = row[csvColumns.inscription];
+  const pcd = status.includes('PCD') || medicalExamination.get(inscription)?.[csvColumns.stageResult] === 'Enquadrado';
+  const negro = status.includes('Negro') || heteroidentification.get(inscription)?.[csvColumns.stageResult] === 'Enquadrado';
+  if (pcd && negro) return 'Aprovado PCD/Negro';
+  if (pcd) return 'Aprovado PCD';
+  if (negro) return 'Aprovado Negro';
+  return 'Aprovado';
+}
+
 function parseNumber(value) {
   if (value.trim() === '') return null;
   const number = Number(value.replace(',', '.'));
@@ -152,9 +163,10 @@ function indexByInscription(rows, filename) {
   return indexCandidates(rows, row => row[csvColumns.inscription], filename);
 }
 
-function assertQuotaSources(row, heteroidentification, medicalExamination, filename) {
-  const situation = canonicalStatus(row[csvColumns.situation]);
+function assertQuotaSources(row, heteroidentification, medicalExamination, filename, displayedStatus) {
+  const situation = displayedStatus;
   const inscription = row[csvColumns.inscription];
+  checkEqual(situation, expectedFinalStatus(row, heteroidentification, medicalExamination), `${filename} definitive quota status`);
   if (situation.includes('Negro') && heteroidentification.has(inscription)) {
     checkEqual(heteroidentification.get(inscription)[csvColumns.stageResult], 'Enquadrado', `${filename} heteroidentification eligibility`);
   }
@@ -203,14 +215,15 @@ test('final contest data displayed by the site matches its consolidated CSV', ()
 test('reapplication data displayed by the site matches the CSVs and screening results', () => {
   const objectiveRows = readCsv('resultado-objetiva-reaplicacao-2025.csv');
   const discursiveRows = readCsv('resultado-discursiva-preliminar-reaplicacao-2025.csv');
-  const heteroRows = readCsv('resultado-preliminar-heteroidentificacao.csv');
-  const medicalRows = readCsv('resultado-preliminar-pericia-medica.csv');
+  const heteroRows = readCsv('resultado-definitivo-heteroidentificacao.csv');
+  const medicalRows = readCsv('resultado-definitivo-pericia-medica.csv');
   const objectiveByKey = indexCandidates(objectiveRows, row => candidateKey(row[csvColumns.career], row[csvColumns.name], row[csvColumns.birth]), 'objective CSV');
   const discursiveByKey = indexCandidates(discursiveRows, row => candidateKey(row[csvColumns.career], row[csvColumns.name], row[csvColumns.birth]), 'discursive CSV');
   const heteroidentification = indexByInscription(heteroRows, 'heteroidentification CSV');
   const medicalExamination = indexByInscription(medicalRows, 'medical examination CSV');
   const siteCareers = readSiteData('resultado-reaplicacao.js', 'contestReapplicationData');
   const siteRows = flattenCareers(siteCareers);
+  const projectedQuotaCounts = { Ampla: 0, PCD: 0, 'Negro/PPP': 0 };
   const siteByKey = indexCandidates(siteRows, row => candidateKey(row.career, row.result.nome, row.result.nascimento), 'reapplication JavaScript');
   checkEqual(siteByKey.size, objectiveByKey.size, 'Reapplication candidate count');
 
@@ -222,9 +235,8 @@ test('reapplication data displayed by the site matches the CSVs and screening re
     checkEqual(displayed.result.nome, row[csvColumns.name], 'Reapplication name');
     checkEqual(displayed.result.nascimento, row[csvColumns.birth], 'Reapplication birth date');
     checkNumber(displayed.result.objetiva, parseNumber(row['Nota objetiva']), 'Reapplication objective score');
-    checkEqual(displayed.result.situacao, canonicalStatus(row[csvColumns.situation]), 'Reapplication situation');
+    assertQuotaSources(row, heteroidentification, medicalExamination, 'Objective CSV', displayed.result.situacao);
     checkEqual(JSON.stringify(displayed.result.observacoes), JSON.stringify(expectedQuotaObservations(row[csvColumns.inscription], heteroidentification, medicalExamination)), 'Reapplication quota observations');
-    assertQuotaSources(row, heteroidentification, medicalExamination, 'Objective CSV');
 
     const discursive = discursiveByKey.get(key);
     if (discursive) {
@@ -241,8 +253,7 @@ test('reapplication data displayed by the site matches the CSVs and screening re
     const displayed = siteByKey.get(key);
     if (!objective || !displayed) throw new Error(`Discursive candidate missing from objective/site data at CSV row ${index + 2}`);
     checkNumber(displayed.result.discursiva, parseNumber(row['Nota discursiva']), 'Discursive CSV score');
-    checkEqual(displayed.result.situacao, canonicalStatus(row[csvColumns.situation]), 'Discursive site situation');
-    assertQuotaSources(row, heteroidentification, medicalExamination, 'Discursive CSV');
+    assertQuotaSources(row, heteroidentification, medicalExamination, 'Discursive CSV', displayed.result.situacao);
   });
 
   const vacancies = readSiteData('vagas-concurso.js', 'vacancyData');
@@ -259,7 +270,11 @@ test('reapplication data displayed by the site matches the CSVs and screening re
       result => appointed.has(appointmentKey(career.fase, career.cargo, result.nome))
     );
     if (!projected.size) throw new Error('No reapplication candidates projected into available vacancies');
+    projected.forEach(candidateVacancies => {
+      candidateVacancies.types.forEach(type => { projectedQuotaCounts[type]++; });
+    });
   });
+  checkEqual(JSON.stringify(projectedQuotaCounts), JSON.stringify({ Ampla: 48, PCD: 4, 'Negro/PPP': 14 }), 'Reapplication projected quota totals');
 });
 
 test('vacancy counts used by the site match the CSV and displayed vacancy table', () => {

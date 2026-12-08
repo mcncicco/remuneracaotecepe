@@ -62,6 +62,18 @@ function New-StageIndex([object[]]$Rows, [string]$Description) {
     return $byId
 }
 
+function Resolve-QuotaStatus([string]$Status, [string]$Registration, [hashtable]$HeteroById, [hashtable]$MedicalById) {
+    $displayStatus = ConvertTo-DisplayStatus $Status
+    $ppp = $displayStatus -match 'Negro'
+    $pcd = $displayStatus -match 'PCD'
+    if ($HeteroById.ContainsKey($Registration) -and $HeteroById[$Registration].$stageResultColumn -eq 'Enquadrado') { $ppp = $true }
+    if ($MedicalById.ContainsKey($Registration) -and $MedicalById[$Registration].$stageResultColumn -eq 'Enquadrado') { $pcd = $true }
+    if ($ppp -and $pcd) { return 'Aprovado PCD/Negro' }
+    if ($ppp) { return 'Aprovado Negro' }
+    if ($pcd) { return 'Aprovado PCD' }
+    return 'Aprovado'
+}
+
 $heteroidentificationById = New-StageIndex $heteroidentification 'heteroidentificacao'
 $medicalExaminationById = New-StageIndex $medicalExamination 'pericia medica'
 $notQualifiedPpp = "$notQualified PPP"
@@ -87,7 +99,7 @@ $data = @(
                     if (-not [decimal]::TryParse($writtenById[$registration].'Nota discursiva', [System.Globalization.NumberStyles]::Number, $culture, [ref]$value) -or $value -lt 0 -or $value -gt 20) { throw 'Nota discursiva invalida.' }
                     $writtenScore = $value
                 }
-                $status = ConvertTo-DisplayStatus $entry.$statusColumn
+                $status = Resolve-QuotaStatus $entry.$statusColumn $registration $heteroidentificationById $medicalExaminationById
                 $observations = @()
                 if ($heteroidentificationById.ContainsKey($registration)) {
                     $stageResult = $heteroidentificationById[$registration].$stageResultColumn

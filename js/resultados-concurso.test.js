@@ -223,10 +223,10 @@ assert.deepEqual(JSON.parse(JSON.stringify(ContestRanking.findOtherPlacements(al
   { cargo: 'AUDITOR DE CONTROLE EXTERNO-TECNOLOGIA DA INFORMAÇÃO', classificacao: 1 }
 ]);
 assert.deepEqual(countStatuses(reapplication.flatMap(career => career.resultados)), {
-  Aprovado: 2783,
-  'Aprovado Negro': 479,
-  'Aprovado PCD': 123,
-  'Aprovado PCD/Negro': 20
+  Aprovado: 2722,
+  'Aprovado Negro': 534,
+  'Aprovado PCD': 126,
+  'Aprovado PCD/Negro': 23
 });
 assert.equal(expected.size, 0);
 
