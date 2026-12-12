@@ -33,8 +33,8 @@
 
 ## Valores de referência
 
-- Novo quadro: **73 vagas** — 51 AC, 6 PCD e 16 PPP.
-- Subtotais atuais: Auditor de Controle Externo 24; Analista de Controle Externo 28; Analista de Gestão 20; Procurador 1.
+- Novo quadro: **74 vagas** — 52 AC, 6 PCD e 16 PPP.
+- Subtotais atuais: Auditor de Controle Externo 24; Analista de Controle Externo 29; Analista de Gestão 20; Procurador 1.
 - Quadro original do edital mantido: **59 vagas numéricas** — 36 AC, 10 PCD e 13 PPP, sem alterar a informação de cadastro de reserva.
 
 Nenhum serviço, protocolo externo ou formato novo foi introduzido.

@@ -7,7 +7,7 @@ Este contrato descreve o conteúdo observável da página para quem consulta as 
 - Uma linha por cargo e especialidade, totalizando 10 linhas.
 - Colunas distinguem cargo, especialidade, total atual de cargos vagos, AC, PCD e PPP.
 - Os quantitativos devem corresponder integralmente à tabela de [data-model.md](../data-model.md).
-- Os subtotais por cargo devem ser 24, 28, 20 e 1; o total geral, 73; os totais por modalidade, 51 AC, 6 PCD e 16 PPP.
+- Os subtotais por cargo devem ser 24, 29, 20 e 1; o total geral, 74; os totais por modalidade, 52 AC, 6 PCD e 16 PPP.
 - Quantidades originalmente ofertadas no edital não são substituídas pelo quadro atual e continuam disponíveis para os destaques do concurso.
 - A nota explicativa de AC, PCD e PPP e de suas regras de reserva permanece visível e coerente com a fonte vigente.
 
