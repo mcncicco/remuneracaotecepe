@@ -12,7 +12,7 @@ Este roteiro será usado para validar a implementação antes da publicação. E
 
 1. Conferir os 10 registros de `csv/vagas-concurso.csv` contra a imagem fornecida. Confirmar que os campos do edital não foram alterados.
 2. Gerar novamente os dados estáticos das vagas com `node js/gerar-nomeacoes.js --site-data-only`. O comando também reconstrói os dados de nomeações usando o CSV local correspondente; conferir que os dados de nomeação não sofreram alteração.
-3. Conferir na interface os 10 registros, os subtotais por cargo e os totais: 73 vagas atuais, 51 AC, 6 PCD, 16 PPP; edital original, 59 vagas numéricas, 36 AC, 10 PCD e 13 PPP.
+3. Conferir na interface os 10 registros, os subtotais por cargo e os totais: 74 vagas atuais, 52 AC, 6 PCD, 16 PPP; edital original, 59 vagas numéricas, 36 AC, 10 PCD e 13 PPP.
 4. Conferir as projeções no resultado para AC, PCD e PPP, incluindo candidato PCD/Negro, nomeações, possíveis desistências e limites entre vagas do edital e vagas atuais adicionais.
 
 ## Comandos de validação

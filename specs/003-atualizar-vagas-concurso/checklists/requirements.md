@@ -28,6 +28,6 @@
 
 ## Notes
 
-- Os números foram transcritos da imagem anexada: 73 vagas no total, sendo 51 AC, 6 PCD e 16 PPP.
+- Os números foram transcritos da imagem anexada: 74 vagas no total, sendo 52 AC, 6 PCD e 16 PPP.
 - Os quantitativos originalmente ofertados no edital devem ser preservados conforme os dados já registrados no projeto.
 - As caixas marcadas representam a validação de qualidade dos requisitos, não a implementação da funcionalidade.

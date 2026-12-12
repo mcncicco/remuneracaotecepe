@@ -21,7 +21,7 @@ Como pessoa que consulta as estatísticas do concurso, quero ver os cargos vagos
 **Acceptance Scenarios**:
 
 1. **Given** a tabela de cargos vagos, **When** a pessoa consulta as especialidades, **Then** os quantitativos são: Auditor de Controle Externo — Contas públicas 18 (AC 13, PCD 1, PPP 4), Contas públicas de saúde 0 (0, 0, 0), Obras públicas 2 (2, 0, 0) e Tecnologia da Informação 4 (2, 1, 1); Analista de Controle Externo — Contas públicas 25 (19, 1, 5), Obras públicas 2 (1, 0, 1) e Tecnologia da Informação 1 (0, 1, 0); Analista de Gestão — Administração 19 (14, 1, 4) e Julgamento 1 (0, 0, 1); Procurador do Tribunal de Contas 1 (0, 1, 0).
-2. **Given** os quantitativos atualizados, **When** a tabela apresenta os subtotais e totais, **Then** ela mostra 24 vagas para Auditor de Controle Externo, 28 para Analista de Controle Externo, 20 para Analista de Gestão e 1 para Procurador, totalizando 73 (51 AC, 6 PCD e 16 PPP).
+2. **Given** os quantitativos atualizados, **When** a tabela apresenta os subtotais e totais, **Then** ela mostra 24 vagas para Auditor de Controle Externo, 29 para Analista de Controle Externo, 20 para Analista de Gestão e 1 para Procurador, totalizando 74 (52 AC, 6 PCD e 16 PPP).
 3. **Given** as quantidades de vagas originalmente ofertadas no edital, **When** a tabela e o resultado do concurso são atualizados, **Then** os números originais continuam identificáveis separadamente e não são substituídos pelos novos cargos vagos.
 
 ### User Story 2 - Identificar candidatos conforme as vagas disponíveis (Priority: P1)
@@ -68,8 +68,8 @@ Como pessoa que consulta a tabela do concurso, quero entender o significado dos 
 ### Functional Requirements
 
 - **FR-001**: A estatística de cargos vagos MUST apresentar os quantitativos da imagem fornecida para cada cargo, especialidade e modalidade.
-- **FR-002**: A estatística MUST apresentar subtotais de 24 vagas para Auditor de Controle Externo, 28 para Analista de Controle Externo, 20 para Analista de Gestão e 1 para Procurador do Tribunal de Contas, e total geral de 73.
-- **FR-003**: A soma das modalidades MUST resultar em 51 vagas de ampla concorrência, 6 vagas PCD e 16 vagas PPP, totalizando 73.
+- **FR-002**: A estatística MUST apresentar subtotais de 24 vagas para Auditor de Controle Externo, 29 para Analista de Controle Externo, 20 para Analista de Gestão e 1 para Procurador do Tribunal de Contas, e total geral de 74.
+- **FR-003**: A soma das modalidades MUST resultar em 52 vagas de ampla concorrência, 6 vagas PCD e 16 vagas PPP, totalizando 74.
 - **FR-004**: A quantidade originalmente ofertada no edital MUST continuar separada da quantidade atual de cargos vagos, e a atualização dos cargos vagos MUST NOT alterar os dados originais do edital.
 - **FR-005**: A identificação de candidatos dentro das vagas MUST recalcular-se a partir dos novos cargos vagos e das quantidades originais do edital, mantendo as regras anteriores para cargos, especialidades, modalidades e classificação.
 - **FR-006**: As regras de concorrência MUST manter Aprovado na ampla concorrência; Aprovado PCD e Aprovado PCD/Negro nas vagas PCD; e Aprovado Negro e Aprovado PCD/Negro nas vagas PPP, permitindo que PCD/Negro concorra pelas duas listas sem duplicar vagas no total.
@@ -94,8 +94,8 @@ Como pessoa que consulta a tabela do concurso, quero entender o significado dos 
 ### Measurable Outcomes
 
 - **SC-001**: As 10 linhas de especialidade/cargo da tabela correspondem integralmente aos quantitativos fornecidos na imagem.
-- **SC-002**: Os subtotais exibidos são 24, 28, 20 e 1; o total geral exibido é 73.
-- **SC-003**: Os totais por modalidade são 51 AC, 6 PCD e 16 PPP, e sua soma é igual ao total geral.
+- **SC-002**: Os subtotais exibidos são 24, 29, 20 e 1; o total geral exibido é 74.
+- **SC-003**: Os totais por modalidade são 52 AC, 6 PCD e 16 PPP, e sua soma é igual ao total geral.
 - **SC-004**: Em todos os casos de teste nos limites do edital e do quadro atual, a quantidade e a modalidade dos candidatos destacados correspondem às regras anteriores e aos novos quantitativos.
 - **SC-005**: Candidatos nomeados, possíveis desistências e candidatos dentro de vagas mantêm indicações mutuamente compreensíveis, com legenda correspondente para cada categoria.
 - **SC-006**: O resultado mantém a distinção entre situação oficial e classificação estimada, sem converter ausência de nota ou colocação estimada em reprovação.
@@ -106,5 +106,5 @@ Como pessoa que consulta a tabela do concurso, quero entender o significado dos 
 - Os quantitativos da imagem anexada são o novo quadro de cargos vagos a utilizar; AC, PCD e PPP são as modalidades informadas na própria tabela.
 - As quantidades originalmente ofertadas no edital permanecem as já registradas no projeto e não foram alteradas pela imagem.
 - As regras anteriores de classificação, concorrência por modalidade, nomeações, possíveis desistências e cores/legendas devem ser preservadas; o escopo é atualizar os dados e recalcular as indicações afetadas.
-- O total informado é calculado por especialidade, cargo e modalidade: 73 vagas, sendo 51 AC, 6 PCD e 16 PPP.
+- O total informado é calculado por especialidade, cargo e modalidade: 74 vagas, sendo 52 AC, 6 PCD e 16 PPP.
 - Outras informações do concurso, inclusive resultados, notas, datas e situações de aprovação, permanecem inalteradas, salvo os destaques derivados dos novos quantitativos.

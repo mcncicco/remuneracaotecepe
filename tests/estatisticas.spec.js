@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test('exibe o quadro atualizado de cargos vagos e seus totais', async ({ page }) => {
   const vacancies = page.locator('.vacancies-table');
-  await expect(page.locator('.vacancies-total')).toHaveText('73 vagas no total');
+  await expect(page.locator('.vacancies-total')).toHaveText('74 vagas no total');
   await expect(vacancies.locator('tbody tr')).toHaveCount(10);
   const careerTotals = await vacancies.locator('tbody tr').evaluateAll(rows =>
     Object.fromEntries([...new Map(rows.map(row => [
@@ -17,11 +17,11 @@ test('exibe o quadro atualizado de cargos vagos e seus totais', async ({ page })
   );
   expect(careerTotals).toEqual({
     'Auditor de Controle Externo': '24',
-    'Analista de Controle Externo': '28',
+    'Analista de Controle Externo': '29',
     'Analista de Gestão': '20',
     'Procurador do Tribunal de Contas': '1'
   });
-  await expect(vacancies.locator('tfoot td')).toHaveText(['73', '51', '6', '16', '73']);
+  await expect(vacancies.locator('tfoot td')).toHaveText(['74', '52', '6', '16', '74']);
 
   const zeroVacancyRow = vacancies.locator('tbody tr').filter({ hasText: 'Contas públicas de saúde' });
   await expect(zeroVacancyRow.locator('td')).toHaveText(['Contas públicas de saúde', '0', '0', '0', '0', '24']);

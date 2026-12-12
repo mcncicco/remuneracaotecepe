@@ -260,13 +260,13 @@ assert.deepEqual(vacancies.reduce((totals, vacancy) => ({
   ampla: totals.ampla + vacancy.vagas_quadro_ac,
   pcd: totals.pcd + vacancy.vagas_quadro_pcd,
   negro: totals.negro + vacancy.vagas_quadro_ppp
-}), { total: 0, ampla: 0, pcd: 0, negro: 0 }), { total: 73, ampla: 51, pcd: 6, negro: 16 });
+}), { total: 0, ampla: 0, pcd: 0, negro: 0 }), { total: 74, ampla: 52, pcd: 6, negro: 16 });
 assert.deepEqual(vacancies.reduce((totals, vacancy) => {
   totals[vacancy.cargo] = (totals[vacancy.cargo] || 0) + vacancy.vagas_quadro_total;
   return totals;
 }, {}), {
   'Auditor de Controle Externo': 24,
-  'Analista de Controle Externo': 28,
+  'Analista de Controle Externo': 29,
   'Analista de Gestão': 20,
   'Procurador do Tribunal de Contas': 1
 });

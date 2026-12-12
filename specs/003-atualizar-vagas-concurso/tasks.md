@@ -32,7 +32,7 @@ Não é necessária nova infraestrutura: fonte CSV, geração dos dados, classif
 
 **Goal**: Exibir os 10 quantitativos atuais fornecidos, com subtotais corretos e os números originais do edital preservados.
 
-**Independent Test**: Comparar CSV, dados gerados e tabela com `specs/003-atualizar-vagas-concurso/data-model.md`; confirmar 73 vagas atuais (51 AC, 6 PCD, 16 PPP) e 59 vagas numéricas do edital (36 AC, 10 PCD, 13 PPP).
+**Independent Test**: Comparar CSV, dados gerados e tabela com `specs/003-atualizar-vagas-concurso/data-model.md`; confirmar 74 vagas atuais (52 AC, 6 PCD, 16 PPP) e 59 vagas numéricas do edital (36 AC, 10 PCD, 13 PPP).
 
 ### Tests for User Story 1
 

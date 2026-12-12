@@ -13,12 +13,12 @@ Identifica cada grupo de candidatos e a linha correspondente de vagas. A combina
 | Auditor de Controle Externo | Obras Públicas | 2 | 2 | 0 | 0 | 1 | 1 | 1 | 3 |
 | Auditor de Controle Externo | Tecnologia da Informação | 4 | 2 | 1 | 1 | 2 | 1 | 1 | 4 |
 | Analista de Controle Externo | Contas Públicas | 25 | 19 | 1 | 5 | 7 | 1 | 2 | 10 |
-| Analista de Controle Externo | Obras Públicas | 2 | 1 | 0 | 1 | 4 | 1 | 1 | 6 |
+| Analista de Controle Externo | Obras Públicas | 3 | 2 | 0 | 1 | 4 | 1 | 1 | 6 |
 | Analista de Controle Externo | Tecnologia da Informação | 1 | 0 | 1 | 0 | 2 | 1 | 1 | 4 |
 | Analista de Gestão | Administração | 19 | 14 | 1 | 4 | 6 | 1 | 2 | 9 |
 | Analista de Gestão | Julgamento | 1 | 0 | 0 | 1 | 5 | 1 | 2 | 8 |
 | Procurador do Tribunal de Contas | — | 1 | 0 | 1 | 0 | 1 | 1 | 0 | 2 |
-| **Total** |  | **73** | **51** | **6** | **16** | **36** | **10** | **13** | **59** |
+| **Total** |  | **74** | **52** | **6** | **16** | **36** | **10** | **13** | **59** |
 
 ### Regras de integridade
 
@@ -27,7 +27,7 @@ Identifica cada grupo de candidatos e a linha correspondente de vagas. A combina
 - Todos os quantitativos são inteiros não negativos.
 - Vaga atual zero é um valor confirmado; dado ausente ou conflito não equivale a zero e deve bloquear a publicação até ser resolvido.
 - A atualização altera somente as vagas atuais; as quantidades do edital permanecem as já fornecidas.
-- As somas globais atuais são 73, 51, 6 e 16. As somas originais do edital são 59, 36, 10 e 13.
+- As somas globais atuais são 74, 52, 6 e 16. As somas originais do edital são 59, 36, 10 e 13.
 
 ## Candidato do resultado
 
@@ -57,6 +57,6 @@ Representa um registro já publicado de uma pessoa candidata, associado a cargo/
 | Cargo | Vagas atuais |
 |---|---:|
 | Auditor de Controle Externo | 24 |
-| Analista de Controle Externo | 28 |
+| Analista de Controle Externo | 29 |
 | Analista de Gestão | 20 |
 | Procurador do Tribunal de Contas | 1 |
