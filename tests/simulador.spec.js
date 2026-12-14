@@ -23,6 +23,30 @@ test('exibe os valores iniciais e sincroniza a memória de cálculo', async ({ p
   await expect(page.locator('#breakdown-body tr').filter({ hasText: 'Rendimentos indenizatórios' }).locator('td').nth(1)).toHaveText('8.428,38');
 });
 
+test('limita as contribuições ao teto e atualiza memória e gráfico', async ({ page }) => {
+  const auditor = label => page.locator('#breakdown-body tr')
+    .filter({ has: page.getByRole('rowheader', { name: label, exact: true }) }).locator('td').first();
+  await page.locator('#time').selectOption('4');
+  await expect(auditor('Contribuição previdenciária')).toHaveText('5.710,84');
+  await expect(auditor('Imposto de renda (IRPF)')).toHaveText('8.738,51');
+  await page.locator('#time').selectOption('5');
+  await expect(auditor('Abate teto')).toHaveText('2.209,60');
+  await expect(auditor('Contribuição previdenciária')).toHaveText('5.858,37');
+  await expect(auditor('Imposto de renda (IRPF)')).toHaveText('8.987,73');
+  await expect(auditor('Total líquido')).toHaveText('34.271,06');
+  await page.locator('.advanced summary').click();
+  await page.locator('#ceiling').fill('46366.19');
+  await expect(auditor('Abate teto')).toHaveText('0,00');
+  await expect(auditor('Contribuição previdenciária')).toHaveText('6.167,71');
+  await expect(auditor('Imposto de renda (IRPF)')).toHaveText('9.510,30');
+  await page.locator('#ceiling').fill('41845.48');
+  await page.locator('#all-times').check();
+  await page.locator('#prevcom').check();
+  const row = page.locator('#career-evolution-values tr').nth(5);
+  await expect(row.locator('td[data-regime="oldRegime"][data-career="0"]')).toHaveText('34.271,06');
+  await expect(row.locator('td[data-regime="prevcom"][data-career="0"]')).toHaveText('33.392,09');
+});
+
 test('atualiza o cenário e restaura os valores iniciais', async ({ page }) => {
   const values = page.locator('.card-value strong');
   const initialValues = await values.allTextContents();
@@ -221,12 +245,12 @@ test('mantém a escala padrão e a amplia quando valores ficam fora dos limites'
   await page.locator('#prevcom').check();
   await page.locator('#oldRegime').uncheck();
   await page.locator('.advanced summary').click();
-  await page.locator('#rgps').fill('1000000');
+  await page.locator('#ceiling').fill('7000');
   expect(number(await ticks.first().textContent())).toBeLessThan(14000);
   await expect(ticks.last()).toHaveText('50.000,00');
   await expectPointsWithinAxis();
 
-  await page.locator('#rgps').fill('8475.55');
+  await page.locator('#ceiling').fill('41845.48');
   await page.locator('#field').check();
   await page.locator('#fieldAmount').fill('20000');
   await expect(ticks.first()).toHaveText('14.000,00');
@@ -376,9 +400,9 @@ test('recalcula os dois regimes e usa escala comum para todos os valores', async
   }
   await page.locator('#time').selectOption({ label: 'Todos' });
   await page.locator('#oldRegime').check();
-  await page.locator('#rgps').fill('1000000');
+  await page.locator('#ceiling').fill('7000');
   expect(Number((await ticks.first().textContent()).replaceAll('.', '').replace(',', '.'))).toBeLessThan(14000);
-  await page.locator('#rgps').fill('8475.55');
+  await page.locator('#ceiling').fill('40000');
   await page.locator('#fieldAmount').fill('100000');
   expect(Number((await ticks.last().textContent()).replaceAll('.', '').replace(',', '.'))).toBeGreaterThan(50000);
   const positions = await page.locator('#career-chart circle[data-career]').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cy'))));

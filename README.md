@@ -106,11 +106,13 @@ skills não aparecerem no Copilot, reabra o projeto ou reinicie o VS Code.
 
 ## Dados e limitações
 
-Os dados e as fórmulas reproduzem a planilha fornecida, “Simulador TCE PE R6 (1).xlsx”, incluindo os valores e tabelas da aba “Dados”. A planilha não contém referências legais ou links de origem. Confira a legislação e os valores vigentes antes de utilizar os resultados para decisões financeiras.
+Os dados e as fórmulas têm como referência a planilha fornecida, “Simulador TCE PE R6 (1).xlsx”, incluindo os valores e tabelas da aba “Dados”, com as exceções abaixo. A planilha não contém referências legais ou links de origem. Confira a legislação e os valores vigentes antes de utilizar os resultados para decisões financeiras.
 
 Como exceção ao valor original da planilha, o auxílio-alimentação é de R$ 2.470,60, conforme informação confirmada pela pessoa solicitante, sem fonte normativa ou data de vigência fornecida. O arredondamento existente foi preservado; ao comparar totais exibidos antes e depois do reajuste, a diferença pode variar em até R$ 0,01.
 
-As fórmulas seguem a planilha mesmo onde há particularidades: no regime antigo o abate-teto é exibido, mas não integra o total dos descontos; a contribuição PREVCOM não reduz a base do IR nesse regime. O cálculo utiliza a alíquota fixa de IR e o valor de dedução informados na planilha, sem modelar dependentes ou outras deduções. O teto constitucional padrão está configurado em R$ 41.845,48 (90,25% do STF); os valores editáveis de referência não são atualizados automaticamente.
+Por solicitação da pessoa usuária, a base da contribuição previdenciária considera a remuneração após o abate-teto; no cenário PREVCOM, também respeita o teto RGPS. A base do IR já considerava o abate-teto. Essas regras devem ser conferidas com a legislação e a folha aplicáveis.
+
+No regime antigo, por opção da pessoa usuária, o abate-teto continua exibido sem integrar o total dos descontos; a contribuição PREVCOM não reduz a base do IR nesse regime. O cálculo utiliza a alíquota fixa de IR e o valor de dedução informados na planilha, sem modelar dependentes ou outras deduções. O teto constitucional padrão está configurado em R$ 41.845,48 (90,25% do STF); os valores editáveis de referência não são atualizados automaticamente.
 
 Os servidores por lotação são agregados a partir dos CSVs de consulta de vencimentos e indenizações fornecidos. O arquivo agregado contém lotação, cargo, classe/faixa e quantidades, sem nomes ou vencimentos individuais. Os totais contam registros dos CSVs e incluem códigos como APOS, DISP e EXON; não indicam necessariamente servidores em exercício ou cargos vagos. A competência dos dados não foi informada nos arquivos. O quantitativo de campo é estimado pela coincidência exata de R$ 2.415,02 em “Outras Indenizações”; essa rubrica não é discriminada e pode incluir outras verbas, e pagamentos somados não são identificados.
 
