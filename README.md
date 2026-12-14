@@ -30,8 +30,10 @@ No simulador, ative **Todos** abaixo de tempo na carreira
 (ou selecione **Todos** no seletor) para comparar a evolução da remuneração
 líquida estimada das três carreiras. A tabela **Consultar valores por tempo e
 carreira** abre automaticamente e pode ser recolhida; ao passar o mouse, focar
-ou tocar em um ponto, seu valor é projetado no eixo vertical. Em telas
-pequenas, deslize o gráfico horizontalmente. A última faixa é **12 anos ou
+ou tocar em um ponto, seu valor é projetado no eixo vertical e um quadro
+flutuante resume a base da remuneração, os rendimentos indenizatórios, os
+descontos, o total bruto e o líquido. Em telas pequenas, deslize o gráfico
+horizontalmente. A última faixa é **12 anos ou
 mais**, sem projeção além das faixas existentes. Selecione um tempo individual
 para voltar à memória de cálculo, ou desmarque a caixa para retornar à última
 faixa individual selecionada.

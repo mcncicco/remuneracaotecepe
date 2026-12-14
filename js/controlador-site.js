@@ -12,6 +12,7 @@ const careerRegimes = [
 let previousTime = String(calculator.defaults.time);
 let lastIndividualTime = previousTime;
 let lastSingleRegime = calculator.defaults.oldRegime ? 'oldRegime' : 'prevcom';
+let activeCareerPoint = null;
 
 function fillSelect(id, items, label) {
   const select = document.getElementById(id);
@@ -38,6 +39,7 @@ function resetForm() {
   document.getElementById('all-times').checked = false;
   lastSingleRegime = calculator.defaults.oldRegime ? 'oldRegime' : 'prevcom';
   document.getElementById('career-regime-message').textContent = '';
+  hideCareerTooltip(true);
   render();
 }
 
@@ -58,6 +60,9 @@ function readOptions() {
 function render() {
   const options = readOptions();
   const allTimes = options.time === 'all';
+  if (!allTimes) {
+    hideCareerTooltip(true);
+  }
   document.querySelector('#result-cards').hidden = allTimes;
   document.querySelector('#breakdown-content').hidden = allTimes;
   document.querySelector('#career-graph').hidden = !allTimes;
@@ -97,6 +102,46 @@ function render() {
   document.querySelector('#breakdown-body').innerHTML = rows.map(([type, label, value]) => `<tr class="${type}"><th scope="row">${label}</th>${results.map(result => `<td>${formatNumber.format(typeof value === 'function' ? value(result) : result[value])}</td>`).join('')}</tr>`).join('');
 }
 
+function hideCareerTooltip(clearActive = true) {
+  const tooltip = document.querySelector('#career-tooltip');
+  if (tooltip) tooltip.hidden = true;
+  if (clearActive) activeCareerPoint = null;
+}
+
+function showCareerTooltip(point, mode) {
+  const tooltip = document.querySelector('#career-tooltip');
+  if (!tooltip || !point) return;
+  const identity = {
+    regime: point.dataset.regime,
+    career: point.dataset.career,
+    time: point.dataset.time,
+    mode
+  };
+  activeCareerPoint = identity;
+  document.querySelector('#career-tooltip-career').textContent = point.dataset.careerName;
+  document.querySelector('#career-tooltip-context').textContent =
+    `${point.dataset.regimeName} • ${point.dataset.timeLabel}`;
+  tooltip.querySelector('[data-tooltip-field="gross"]').textContent = point.dataset.gross;
+  tooltip.querySelector('[data-tooltip-field="benefits"]').textContent = point.dataset.benefits;
+  tooltip.querySelector('[data-tooltip-field="deductions"]').textContent = point.dataset.deductions;
+  tooltip.querySelector('[data-tooltip-field="grossTotal"]').textContent = point.dataset.grossTotal;
+  tooltip.querySelector('[data-tooltip-field="net"]').textContent = point.dataset.net;
+  tooltip.hidden = false;
+
+  const bodyRect = document.querySelector('.career-graph-body').getBoundingClientRect();
+  const pointRect = point.getBoundingClientRect();
+  const tooltipRect = tooltip.getBoundingClientRect();
+  const bodyWidth = document.querySelector('.career-graph-body').clientWidth;
+  const bodyHeight = document.querySelector('.career-graph-body').clientHeight;
+  let left = pointRect.left - bodyRect.left + (pointRect.width / 2) - (tooltipRect.width / 2);
+  left = Math.max(8, Math.min(left, bodyWidth - tooltipRect.width - 8));
+  let top = pointRect.top - bodyRect.top - tooltipRect.height - 12;
+  if (top < 8) top = pointRect.bottom - bodyRect.top + 12;
+  top = Math.max(8, Math.min(top, bodyHeight - tooltipRect.height - 8));
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${top}px`;
+}
+
 function renderCareerGraph(options) {
   const years = calculator.times.map(label => Number.parseFloat(label.replace(',', '.')));
   if (years.some(year => !Number.isFinite(year)) || years[years.length - 1] <= years[0]) {
@@ -134,7 +179,8 @@ function renderCareerGraph(options) {
     const points = scenario.results.map((row, time) => `${x(years[time])},${y(row[index].net)}`).join(' ');
     const circles = scenario.results.map((row, time) => {
       const description = `${career.name}, ${calculator.times[time]}: ${formatMoney.format(row[index].net)} — ${scenario.name}`;
-      return `<circle class="career-chart-point career-chart-${index} career-regime-${scenario.id}" data-regime="${scenario.id}" data-career="${index}" data-time="${time}" data-value="${formatNumber.format(row[index].net)}" cx="${x(years[time])}" cy="${y(row[index].net)}" r="4" tabindex="0" aria-label="${description}"><title>${description}</title></circle>`;
+      const grossTotal = (Math.round(row[index].gross * 100) + Math.round(row[index].benefits * 100)) / 100;
+      return `<circle class="career-chart-point career-chart-${index} career-regime-${scenario.id}" data-regime="${scenario.id}" data-career="${index}" data-time="${time}" data-value="${formatNumber.format(row[index].net)}" data-career-name="${career.name}" data-regime-name="${scenario.name}" data-time-label="${calculator.times[time]}" data-gross="${formatNumber.format(row[index].gross)}" data-benefits="${formatNumber.format(row[index].benefits)}" data-deductions="${formatNumber.format(row[index].deductions)}" data-gross-total="${formatNumber.format(grossTotal)}" data-net="${formatNumber.format(row[index].net)}" cx="${x(years[time])}" cy="${y(row[index].net)}" r="4" tabindex="0" aria-label="${description}"><title>${description}</title></circle>`;
     }).join('');
     return `<polyline class="career-chart-line career-chart-${index}" data-career="${index}" data-regime="${scenario.id}" points="${points}"></polyline>${circles}`;
   }).join('')).join('');
@@ -143,30 +189,56 @@ function renderCareerGraph(options) {
   document.querySelector('#career-values-head').innerHTML = `<tr><th scope="col">TEMPO NA CARREIRA</th>${scenarios.map(scenario => calculator.careers.map(career => `<th scope="col">${career.name} — ${scenario.name}</th>`).join('')).join('')}</tr>`;
   document.querySelector('#career-evolution-values').innerHTML = calculator.times.map((label, time) => `<tr><th scope="row">${label}</th>${scenarios.map(scenario => scenario.results[time].map((result, index) => `<td data-regime="${scenario.id}" data-career="${index}">${formatNumber.format(result.net)}</td>`).join('')).join('')}</tr>`).join('');
   document.querySelector('#career-point-detail').textContent = 'Selecione um ponto ou consulte os valores abaixo.';
+  if (activeCareerPoint) {
+    const active = activeCareerPoint;
+    const point = document.querySelector(
+      `#career-chart circle[data-regime="${active.regime}"][data-career="${active.career}"][data-time="${active.time}"]`
+    );
+    if (point) showCareerTooltip(point, active.mode);
+    else hideCareerTooltip(true);
+  }
 }
 
 ['focusin', 'pointerover', 'click'].forEach(eventName => {
   document.querySelector('#career-chart').addEventListener(eventName, event => {
-    if (event.target.matches('.career-chart-point')) {
-      document.querySelector('#career-point-detail').textContent = event.target.getAttribute('aria-label');
-      const projection = document.querySelector('#career-chart-projection');
-      const line = projection.querySelector('line');
-      const label = projection.querySelector('text');
-      const position = event.target.getAttribute('cy');
-      line.setAttribute('x2', event.target.getAttribute('cx'));
-      line.setAttribute('y1', position);
-      line.setAttribute('y2', position);
-      label.setAttribute('y', Number(position) + 4);
-      label.textContent = event.target.dataset.value;
-      projection.removeAttribute('hidden');
-      const bounds = label.getBBox();
-      const background = projection.querySelector('rect');
-      background.setAttribute('x', bounds.x - 3);
-      background.setAttribute('y', bounds.y - 1);
-      background.setAttribute('width', bounds.width + 6);
-      background.setAttribute('height', bounds.height + 2);
-    }
+    if (!event.target.matches('.career-chart-point')) return;
+    document.querySelector('#career-point-detail').textContent = event.target.getAttribute('aria-label');
+    const projection = document.querySelector('#career-chart-projection');
+    const line = projection.querySelector('line');
+    const label = projection.querySelector('text');
+    const position = event.target.getAttribute('cy');
+    line.setAttribute('x2', event.target.getAttribute('cx'));
+    line.setAttribute('y1', position);
+    line.setAttribute('y2', position);
+    label.setAttribute('y', Number(position) + 4);
+    label.textContent = event.target.dataset.value;
+    projection.removeAttribute('hidden');
+    const bounds = label.getBBox();
+    const background = projection.querySelector('rect');
+    background.setAttribute('x', bounds.x - 3);
+    background.setAttribute('y', bounds.y - 1);
+    background.setAttribute('width', bounds.width + 6);
+    background.setAttribute('height', bounds.height + 2);
+    const mode = eventName === 'focusin' ? 'keyboard' : eventName === 'click' ? 'touch' : 'pointer';
+    showCareerTooltip(event.target, mode);
   });
+});
+
+document.querySelector('#career-chart').addEventListener('pointerout', event => {
+  if (event.target.matches('.career-chart-point') && activeCareerPoint?.mode === 'pointer') {
+    hideCareerTooltip(true);
+  }
+});
+
+document.querySelector('#career-chart').addEventListener('keydown', event => {
+  if (event.key === 'Escape') hideCareerTooltip(true);
+});
+
+document.addEventListener('pointerdown', event => {
+  if (event.target.closest('#settings-form')) return;
+  if (!event.target.closest('#career-chart') && !event.target.closest('#career-tooltip')) {
+    hideCareerTooltip(true);
+  }
 });
 
 form.addEventListener('input', event => {

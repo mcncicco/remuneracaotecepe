@@ -51,6 +51,12 @@ test('permite consultar e atualizar a evolução no celular', async ({ page }) =
   await expect(page.locator('#career-chart-projection text')).toHaveText(
     await page.locator('#career-evolution-values tr').first().locator('td').first().textContent()
   );
+  await expect(page.locator('#career-tooltip')).toBeVisible();
+  await expect(page.locator('#career-tooltip')).toContainText('Base da remuneração');
+  await expect(page.locator('#career-tooltip')).toContainText('Rendimentos indenizatórios');
+  await expect(page.locator('#career-tooltip')).toContainText('Descontos');
+  await expect(page.locator('#career-tooltip')).toContainText('Bruto');
+  await expect(page.locator('#career-tooltip')).toContainText('Líquido');
   const toggle = page.locator('#career-values-toggle');
   await toggle.focus();
   await page.keyboard.press('Enter');

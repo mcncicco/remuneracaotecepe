@@ -256,6 +256,48 @@ test('projeta no eixo o valor do ponto consultado e limpa a projeção ao recalc
   await checkPoint('prevcom', 2, 7, 'focus');
 });
 
+test('exibe resumo consolidado da memória no tooltip do ponto consultado', async ({ page }) => {
+  await page.locator('#time').selectOption('5');
+  const memoryRow = label => page.locator('#breakdown-body tr')
+    .filter({ has: page.getByRole('rowheader', { name: label, exact: true }) }).locator('td').first();
+  const expected = [
+    await memoryRow('Base de remuneração').textContent(),
+    await memoryRow('Rendimentos indenizatórios').textContent(),
+    await memoryRow('Descontos').textContent(),
+    await memoryRow('Total Bruto').textContent(),
+    await memoryRow('Total líquido').textContent()
+  ];
+  await page.locator('#all-times').check();
+  await page.locator('#prevcom').check();
+  const point = page.locator('#career-chart circle[data-regime="oldRegime"][data-career="0"][data-time="5"]');
+  await point.hover();
+  const tooltip = page.locator('#career-tooltip');
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText('Auditor de Controle Externo');
+  await expect(tooltip).toContainText('Regime antigo RPPS');
+  await expect(tooltip).toContainText('9 anos');
+  await expect(tooltip).toContainText('Base da remuneração');
+  await expect(tooltip).toContainText('Rendimentos indenizatórios');
+  await expect(tooltip).toContainText('Descontos');
+  await expect(tooltip).toContainText('Bruto');
+  await expect(tooltip).toContainText('Líquido');
+  await expect(tooltip.locator('[data-tooltip-field]')).toHaveText(expected);
+
+  await page.locator('#career-graph-title').hover();
+  await expect(tooltip).toBeHidden();
+
+  await point.focus();
+  const before = await tooltip.locator('[data-tooltip-field]').allTextContents();
+  await page.locator('#inflation').check();
+  await expect(tooltip).toBeVisible();
+  const after = await tooltip.locator('[data-tooltip-field]').allTextContents();
+  expect(after).not.toEqual(before);
+
+  await point.focus();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
+});
+
 test('mantém a escala padrão e a amplia quando valores ficam fora dos limites', async ({ page }) => {
   await page.locator('#time').selectOption({ label: 'Todos' });
   const ticks = page.locator('#career-chart line.career-chart-grid + text');

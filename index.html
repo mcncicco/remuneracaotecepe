@@ -110,7 +110,7 @@
     .career-time-field { margin-bottom: 0; }
     .career-all-times { margin-bottom: 17px; }
     .result-cards[hidden] { display: none; }
-    .career-graph-body { padding: 0 20px 20px; }
+    .career-graph-body { position: relative; padding: 0 20px 20px; }
     .career-graph-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 11px; }
     .career-graph-legend li { display: flex; align-items: center; gap: 6px; }
     .career-graph-legend .career-legend-swatch { position: relative; flex: 0 0 25px; width: 25px; border-top: 3px solid currentColor; }
@@ -138,6 +138,17 @@
     .career-chart-point.career-regime-prevcom.career-chart-1 { fill: #a3402d; }
     .career-chart-point.career-regime-prevcom.career-chart-2 { fill: #705117; }
     .career-chart-point:focus-visible { outline: 2px solid #1f302d; outline-offset: 3px; }
+    .career-tooltip { position: absolute; z-index: 20; width: 280px; max-width: calc(100% - 16px); border: 1px solid #cbd7cf; border-top: 3px solid var(--green); border-radius: 4px; background: #fff; box-shadow: 0 10px 28px rgb(31 48 45 / 18%); padding: 12px 14px; pointer-events: none; }
+    .career-tooltip[hidden] { display: none; }
+    .career-tooltip-header { display: grid; gap: 3px; padding-bottom: 8px; margin-bottom: 7px; border-bottom: 1px solid #edf1ed; }
+    .career-tooltip-header strong { color: var(--green); font-size: 12px; }
+    .career-tooltip-header span { color: #728078; font-size: 10px; line-height: 1.35; }
+    .career-tooltip dl { display: grid; gap: 5px; margin: 0; }
+    .career-tooltip dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
+    .career-tooltip dt { color: #64746b; }
+    .career-tooltip dd { margin: 0; color: #1f302d; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .career-tooltip dl div:last-child { border-top: 1px solid #edf1ed; margin-top: 3px; padding-top: 7px; }
+    .career-tooltip dl div:last-child dd { color: var(--green); }
     .career-point-detail { min-height: 1.5em; color: #364b42; font-size: 12px; }
     .career-regime-message, .career-graph-note { color: #364b42; font-size: 12px; line-height: 1.5; }
     .career-regime-message:empty { display: none; }
@@ -166,7 +177,7 @@
   <script defer src="js/nomeacoes-concurso.js?v=20261115-2"></script>
   <script defer src="js/vagas-concurso.js?v=20261204-1"></script>
   <script defer src="js/classificacao-concurso.js?v=20261208-2"></script>
-  <script defer src="js/controlador-site.js?v=20261214-6"></script>
+  <script defer src="js/controlador-site.js?v=20261214-7"></script>
   <script defer src="js/metricas-tempo-real.js?v=20261116-2"></script>
 </head>
 <body>
@@ -223,6 +234,16 @@
           <div id="career-graph" hidden>
             <div class="breakdown-heading"><div><p class="kicker">EVOLUÇÃO NA CARREIRA</p><h2 id="career-graph-title">Remuneração líquida estimada</h2></div><span>VALORES EM R$</span></div>
             <div class="career-graph-body">
+              <div id="career-tooltip" class="career-tooltip" role="tooltip" hidden>
+                <div class="career-tooltip-header"><strong id="career-tooltip-career"></strong><span id="career-tooltip-context"></span></div>
+                <dl>
+                  <div><dt>Base da remuneração</dt><dd data-tooltip-field="gross"></dd></div>
+                  <div><dt>Rendimentos indenizatórios</dt><dd data-tooltip-field="benefits"></dd></div>
+                  <div><dt>Descontos</dt><dd data-tooltip-field="deductions"></dd></div>
+                  <div><dt>Bruto</dt><dd data-tooltip-field="grossTotal"></dd></div>
+                  <div><dt>Líquido</dt><dd data-tooltip-field="net"></dd></div>
+                </dl>
+              </div>
               <ul class="career-graph-legend" id="career-graph-legend" aria-label="Carreiras e regimes"></ul>
               <div class="career-graph-scroll" tabindex="0" aria-label="Gráfico de evolução da remuneração líquida">
                 <svg id="career-chart" viewBox="0 0 800 360" role="img" aria-labelledby="career-chart-title" aria-describedby="career-chart-description">
