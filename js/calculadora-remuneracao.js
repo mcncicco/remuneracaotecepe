@@ -26,7 +26,7 @@ const SalaryCalculator = (() => {
       const deductions = pension + prevcom + tax + (options.oldRegime ? 0 : ceilingReduction);
       const healthNominal = Math.max((originalBasePay + originalIncentive) * 0.06, options.ceiling * 0.9025 * 0.042);
       const health = Math.max(healthNominal * (options.health50 ? 1.5 : 1), 1757.51);
-      const food = 2246;
+      const food = 2470.60;
       const field = options.field && index !== 2 ? options.fieldAmount : 0;
       const location = Math.min(locations[options.location][2], locations[options.location][1] * originalBasePay);
       const benefits = health + food + field + location;

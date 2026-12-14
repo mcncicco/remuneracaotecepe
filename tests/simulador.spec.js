@@ -7,15 +7,20 @@ test.beforeEach(async ({ page }) => {
 
 test('exibe os valores iniciais e sincroniza a memória de cálculo', async ({ page }) => {
   await expect(page.locator('.card-value strong')).toHaveText([
-    /23\.612,91/,
-    /20\.939,73/,
-    /16\.655,30/
+    /23\.837,51/,
+    /21\.164,33/,
+    /16\.879,90/
   ]);
   await expect(page.locator('#breakdown-body tr').filter({ hasText: 'Total líquido' }).locator('td')).toHaveText([
-    '23.612,91',
-    '20.939,73',
-    '16.655,30'
+    '23.837,51',
+    '21.164,33',
+    '16.879,90'
   ]);
+  await expect(page.locator('#breakdown-body tr').filter({ hasText: 'Auxílio-alimentação' }).locator('td')).toHaveText([
+    '2.470,60', '2.470,60', '2.470,60'
+  ]);
+  await page.locator('#location').selectOption('1');
+  await expect(page.locator('#breakdown-body tr').filter({ hasText: 'Rendimentos indenizatórios' }).locator('td').nth(1)).toHaveText('8.428,38');
 });
 
 test('atualiza o cenário e restaura os valores iniciais', async ({ page }) => {
@@ -26,9 +31,9 @@ test('atualiza o cenário e restaura os valores iniciais', async ({ page }) => {
   await page.locator('#reset').click();
   await expect(values).toHaveText(initialValues);
   await expect(page.locator('#breakdown-body tr').filter({ hasText: 'Total líquido' }).locator('td')).toHaveText([
-    '23.612,91',
-    '20.939,73',
-    '16.655,30'
+    '23.837,51',
+    '21.164,33',
+    '16.879,90'
   ]);
 });
 
@@ -100,6 +105,7 @@ test('a inflação não altera verbas indenizatórias e mantém seus controles i
   await page.locator('#health50').check();
 
   const benefitsBefore = await Promise.all(benefits.map(label => cellsFor(label).allTextContents()));
+  await expect(cellsFor('Auxílio-alimentação')).toHaveText(['2.470,60', '2.470,60', '2.470,60']);
   const baseBefore = await cellsFor('Vencimento básico').allTextContents();
   const incentiveBefore = await cellsFor('Gratificação de incentivo').allTextContents();
 
@@ -108,6 +114,8 @@ test('a inflação não altera verbas indenizatórias e mantém seus controles i
   for (const [index, label] of benefits.entries()) {
     await expect(cellsFor(label)).toHaveText(benefitsBefore[index]);
   }
+  await page.locator('#oldRegime').uncheck();
+  await expect(cellsFor('Auxílio-alimentação')).toHaveText(['2.470,60', '2.470,60', '2.470,60']);
   await expect(cellsFor('Vencimento básico')).not.toHaveText(baseBefore);
   await expect(cellsFor('Gratificação de incentivo')).not.toHaveText(incentiveBefore);
 

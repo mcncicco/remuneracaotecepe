@@ -1,12 +1,31 @@
 const assert = require('node:assert/strict');
-const { calculate, defaults } = require('./calculadora-remuneracao.js');
+const { calculate, defaults, times } = require('./calculadora-remuneracao.js');
 
 assert.equal(defaults.ceiling, 41845.48);
 assert.equal(defaults.health50, false);
 const results = calculate(defaults);
 assert.deepEqual(results.map(result => result.grade), ['ACE-3', 'ACE-1', 'AGE-1']);
-assert.deepEqual(results.map(result => result.net.toFixed(2)), ['23612.91', '20939.73', '16655.30']);
+assert.deepEqual(results.map(result => result.net.toFixed(2)), ['23837.51', '21164.33', '16879.90']);
 assert.deepEqual(results.map(result => result.health.toFixed(2)), ['1763.71', '1757.51', '1757.51']);
+times.forEach((_, time) => {
+	calculate({ ...defaults, time }).forEach(result => assert.equal(result.food, 2470.60));
+});
+[
+	{ inflation: true },
+	{ oldRegime: false, prevcom: true },
+	{ qualification: 3, position: 1, location: 3, field: true, health50: true }
+].forEach(options => {
+	calculate({ ...defaults, ...options }).forEach(result => assert.equal(result.food, 2470.60));
+});
+const previousLocation = { benefits: 8203.785, net: 25140.008350499993, gross: 25705.682999999997, deductions: 8769.4596495 };
+const locationResult = calculate({ ...defaults, location: 1 })[1];
+assert.ok(Math.abs(locationResult.benefits - previousLocation.benefits - 224.60) < 1e-8);
+assert.ok(Math.abs(locationResult.net - previousLocation.net - 224.60) < 1e-8);
+assert.equal(locationResult.gross, previousLocation.gross);
+assert.equal(locationResult.deductions, previousLocation.deductions);
+const money = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+assert.equal(money.format(previousLocation.benefits), '8.203,79');
+assert.equal(money.format(locationResult.benefits), '8.428,38');
 const adjusted = calculate({ ...defaults, inflation: true });
 adjusted.forEach((result, index) => {
 	assert.equal(result.basePay, results[index].basePay * 1.05);
@@ -20,9 +39,9 @@ assert.equal(adjusted[0].incentive.toFixed(2), '10288.32');
 assert.ok(adjusted[0].net > results[0].net);
 const referenceOptions = { ...defaults, qualification: 0, oldRegime: false, health50: false };
 const referenceScenarios = [
-	[referenceOptions, ['25369.69', '22323.17', '17438.95']],
-	[{ ...referenceOptions, prevcom: true, field: true }, ['26495.55', '23707.45', '16823.36']],
-	[{ ...referenceOptions, oldRegime: true, field: true, health50: true }, ['26543.24', '23662.22', '17046.76']]
+	[referenceOptions, ['25594.29', '22547.77', '17663.55']],
+	[{ ...referenceOptions, prevcom: true, field: true }, ['26720.15', '23932.05', '17047.96']],
+	[{ ...referenceOptions, oldRegime: true, field: true, health50: true }, ['26767.84', '23886.82', '17271.36']]
 ];
 referenceScenarios.forEach(([options, expected]) => {
 	assert.deepEqual(calculate(options).map(result => result.net.toFixed(2)), expected);
@@ -38,7 +57,7 @@ assert.equal(oldFinal.deductions, oldFinal.pension + oldFinal.prevcom + oldFinal
 assert.equal(oldFinal.tax, (oldFinal.gross - oldFinal.ceilingReduction - oldFinal.pension) * 0.275 - defaults.taxDeduction);
 const revisedCeilingScenario = calculate({ ...defaults, time: 7, qualification: 0, prevcom: false, oldRegime: false, health50: false });
 assert.deepEqual(revisedCeilingScenario.map(result => result.ceilingReduction.toFixed(2)), ['8532.81', '1345.77', '0.00']);
-assert.deepEqual(revisedCeilingScenario.map(result => result.net.toFixed(2)), ['35655.13', '35223.91', '28791.67']);
+assert.deepEqual(revisedCeilingScenario.map(result => result.net.toFixed(2)), ['35879.73', '35448.51', '29016.27']);
 const revisedOldRegime = calculate({ ...defaults, time: 7, qualification: 0, prevcom: false });
 assert.deepEqual(revisedOldRegime.map(result => result.ceilingReduction.toFixed(2)), ['8532.81', '1345.77', '0.00']);
 assert.deepEqual(revisedOldRegime.map(result => result.tax.toFixed(2)), ['8659.21', '8935.91', '7074.19']);
