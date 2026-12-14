@@ -107,6 +107,39 @@
     .live strong { color: var(--green); }
     .live { text-align: right; white-space: normal; line-height: 1.5; }
     .live[data-state="unavailable"] > span:first-child { background: var(--coral); }
+    .career-time-field { margin-bottom: 0; }
+    .career-all-times { margin-bottom: 17px; }
+    .result-cards[hidden] { display: none; }
+    .career-graph-body { padding: 0 20px 20px; }
+    .career-graph-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 11px; }
+    .career-graph-legend li { display: flex; align-items: center; gap: 6px; }
+    .career-graph-legend .career-legend-swatch { position: relative; flex: 0 0 25px; width: 25px; border-top: 3px solid currentColor; }
+    .career-graph-legend .career-legend-0 { color: #174b40; }
+    .career-graph-legend .career-legend-1 { color: #a3402d; border-top-style: dashed; }
+    .career-graph-legend .career-legend-2 { color: #705117; border-top-style: dotted; }
+    .career-legend-swatch::after { content: ''; position: absolute; top: -6px; left: 9px; width: 6px; height: 6px; border: 2px solid currentColor; border-radius: 50%; background: #fff; }
+    .career-legend-swatch.career-regime-prevcom::after { background: currentColor; }
+    .career-graph-scroll { overflow-x: auto; }
+    .career-graph-scroll svg { display: block; width: 100%; min-width: 650px; height: auto; }
+    .career-chart-grid { stroke: #e1e7e2; stroke-width: 1; }
+    .career-chart-axis { fill: #364b42; font-size: 12px; }
+    .career-chart-label { fill: #1f302d; font-size: 14px; font-weight: 700; }
+    .career-chart-line { fill: none; stroke-width: 3; }
+    .career-chart-0 { stroke: #174b40; }
+    .career-chart-1 { stroke: #a3402d; stroke-dasharray: 9 5; }
+    .career-chart-2 { stroke: #705117; stroke-dasharray: 2 5; }
+    .career-chart-point { fill: #fff; stroke-width: 3; stroke-dasharray: none; }
+    .career-chart-point.career-regime-prevcom.career-chart-0 { fill: #174b40; }
+    .career-chart-point.career-regime-prevcom.career-chart-1 { fill: #a3402d; }
+    .career-chart-point.career-regime-prevcom.career-chart-2 { fill: #705117; }
+    .career-chart-point:focus-visible { outline: 2px solid #1f302d; outline-offset: 3px; }
+    .career-point-detail { min-height: 1.5em; color: #364b42; font-size: 12px; }
+    .career-regime-message, .career-graph-note { color: #364b42; font-size: 12px; line-height: 1.5; }
+    .career-regime-message:empty { display: none; }
+    .career-values { margin-top: 16px; }
+    .career-values summary { color: var(--green); font-size: 12px; font-weight: 700; }
+    .career-values summary:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
+    .career-values .table-scroll { margin-top: 10px; }
     @media (max-width: 760px) {
       .topbar-inner { height: 58px; }
       .results-heading { align-items: flex-start; flex-direction: column; }
@@ -128,7 +161,7 @@
   <script defer src="js/nomeacoes-concurso.js?v=20261115-2"></script>
   <script defer src="js/vagas-concurso.js?v=20261204-1"></script>
   <script defer src="js/classificacao-concurso.js?v=20261208-2"></script>
-  <script defer src="js/controlador-site.js?v=20261208-2"></script>
+  <script defer src="js/controlador-site.js?v=20261214-5"></script>
   <script defer src="js/metricas-tempo-real.js?v=20261116-2"></script>
 </head>
 <body>
@@ -151,13 +184,15 @@
         <div class="section-heading"><div><p class="kicker">PERSONALIZE O CENÁRIO</p><h2 id="settings-title">Parâmetros</h2></div><button class="reset" id="reset" type="button" title="Restaurar parâmetros" aria-label="Restaurar parâmetros">↺</button></div>
         <p class="settings-copy">Ajuste as opções para atualizar a comparação.</p>
         <form id="settings-form">
-          <div class="field"><label for="time">Tempo na carreira</label><select id="time" name="time"></select></div>
+          <div class="field career-time-field"><label for="time">Tempo na carreira</label><select id="time" name="time"></select></div>
+          <label class="toggle-row career-all-times" for="all-times"><span>Todos <small>Mostrar todos os anos</small></span><span class="switch"><input id="all-times" type="checkbox"><span></span></span></label>
           <div class="field"><label for="qualification">Adicional de qualificação</label><select id="qualification" name="qualification"></select></div>
           <div class="field"><label for="location">Local de exercício</label><select id="location" name="location"></select></div>
           <div class="field"><label for="position">Função gratificada</label><select id="position" name="position"></select></div>
           <div class="settings-divider"></div>
           <label class="toggle-row" for="prevcom"><span>Adesão à PREVCOM-PE <small>Contribuição de 8,5%</small></span><span class="switch"><input id="prevcom" type="checkbox"><span></span></span></label>
           <label class="toggle-row" for="oldRegime"><span>Regime antigo RPPS <small>Contribuição sobre a remuneração</small></span><span class="switch"><input id="oldRegime" type="checkbox"><span></span></span></label>
+          <p class="career-regime-message" id="career-regime-message" role="status"></p>
           <label class="toggle-row" for="field"><span>Verba de campo <small>Auditor e Analista de Controle</small></span><span class="switch"><input id="field" type="checkbox"><span></span></span></label>
           <label class="toggle-row" for="health50"><span>Mais de 50 anos ou PCD <small>Adicional no auxílio-saúde</small></span><span class="switch"><input id="health50" type="checkbox"><span></span></span></label>
           <label class="toggle-row" for="inflation"><span>Simulação Reajuste inflação 2027 <small>5% sobre vencimento e gratificação</small></span><span class="switch"><input id="inflation" type="checkbox"><span></span></span></label>
@@ -175,9 +210,33 @@
         <div class="result-cards" id="result-cards" aria-live="polite"></div>
         <p class="result-note"><span>i</span> Valores mensais estimados, com base nos parâmetros selecionados.</p>
         <section class="breakdown" id="memoria" aria-labelledby="breakdown-title">
-          <div class="breakdown-heading"><div><p class="kicker">DE ONDE VEM CADA VALOR</p><h2 id="breakdown-title">Memória de cálculo</h2></div><span>VALORES EM R$</span></div>
-          <div class="table-scroll" tabindex="0" aria-label="Tabela comparativa de remuneração"><table><thead><tr><th scope="col">RUBRICA</th><th scope="col">AUDITOR</th><th scope="col">ANALISTA</th><th scope="col">GESTÃO</th></tr></thead><tbody id="breakdown-body"></tbody></table></div>
-          <p class="table-hint">Deslize a tabela para ver todos os cargos.</p>
+          <div id="breakdown-content">
+            <div class="breakdown-heading"><div><p class="kicker">DE ONDE VEM CADA VALOR</p><h2 id="breakdown-title">Memória de cálculo</h2></div><span>VALORES EM R$</span></div>
+            <div class="table-scroll" tabindex="0" aria-label="Tabela comparativa de remuneração"><table><thead><tr><th scope="col">RUBRICA</th><th scope="col">AUDITOR</th><th scope="col">ANALISTA</th><th scope="col">GESTÃO</th></tr></thead><tbody id="breakdown-body"></tbody></table></div>
+            <p class="table-hint">Deslize a tabela para ver todos os cargos.</p>
+          </div>
+          <div id="career-graph" hidden>
+            <div class="breakdown-heading"><div><p class="kicker">EVOLUÇÃO NA CARREIRA</p><h2 id="career-graph-title">Remuneração líquida estimada</h2></div><span>VALORES EM R$</span></div>
+            <div class="career-graph-body">
+              <ul class="career-graph-legend" id="career-graph-legend" aria-label="Carreiras e regimes"></ul>
+              <div class="career-graph-scroll" tabindex="0" aria-label="Gráfico de evolução da remuneração líquida">
+                <svg id="career-chart" viewBox="0 0 800 360" role="img" aria-labelledby="career-chart-title" aria-describedby="career-chart-description">
+                  <title id="career-chart-title">Evolução da remuneração líquida estimada</title>
+                  <desc id="career-chart-description">Comparação de três carreiras e dos regimes selecionados por tempo em anos. Os valores de todos os pontos estão disponíveis na tabela abaixo.</desc>
+                  <g id="career-chart-content"></g>
+                </svg>
+              </div>
+              <p class="table-hint">Deslize o gráfico para ver todos os anos.</p>
+              <p class="career-point-detail" id="career-point-detail" role="status">Selecione um ponto ou consulte os valores abaixo.</p>
+              <p class="career-graph-note">Valores estimados. Na planilha, o abate-teto é exibido, mas não entra nos descontos do regime antigo; com PREVCOM-PE, entra. Confira a regra aplicável.</p>
+              <details class="career-values">
+                <summary id="career-values-toggle">Consultar valores por tempo e carreira</summary>
+                <div class="table-scroll" tabindex="0" aria-label="Valores líquidos por tempo e carreira">
+                  <table><caption>Remuneração líquida mensal estimada em R$</caption><thead id="career-values-head"></thead><tbody id="career-evolution-values"></tbody></table>
+                </div>
+              </details>
+            </div>
+          </div>
         </section>
       </section>
     </div>

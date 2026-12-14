@@ -5,6 +5,13 @@ const formatNumber = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, 
 const selectFields = ['time', 'qualification', 'location', 'position'];
 const booleanFields = ['prevcom', 'oldRegime', 'field', 'health50', 'inflation'];
 const numberFields = ['ceiling', 'rgps', 'taxDeduction', 'fieldAmount'];
+const careerRegimes = [
+  { id: 'oldRegime', name: 'Regime antigo RPPS' },
+  { id: 'prevcom', name: 'Adesão à PREVCOM-PE' }
+];
+let previousTime = String(calculator.defaults.time);
+let lastIndividualTime = previousTime;
+let lastSingleRegime = calculator.defaults.oldRegime ? 'oldRegime' : 'prevcom';
 
 function fillSelect(id, items, label) {
   const select = document.getElementById(id);
@@ -17,6 +24,7 @@ function fillSelect(id, items, label) {
 }
 
 fillSelect('time', calculator.times, item => item);
+document.getElementById('time').add(new Option('Todos', 'all'));
 fillSelect('qualification', calculator.qualifications, item => item[1] ? `${item[0]} (${new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 2 }).format(item[1])})` : item[0]);
 fillSelect('location', calculator.locations, item => item[0]);
 fillSelect('position', calculator.functions, item => item[0]);
@@ -25,12 +33,20 @@ function resetForm() {
   selectFields.forEach(key => { document.getElementById(key).value = calculator.defaults[key]; });
   booleanFields.forEach(key => { document.getElementById(key).checked = calculator.defaults[key]; });
   numberFields.forEach(key => { document.getElementById(key).value = calculator.defaults[key]; });
+  previousTime = String(calculator.defaults.time);
+  lastIndividualTime = previousTime;
+  document.getElementById('all-times').checked = false;
+  lastSingleRegime = calculator.defaults.oldRegime ? 'oldRegime' : 'prevcom';
+  document.getElementById('career-regime-message').textContent = '';
   render();
 }
 
 function readOptions() {
   const options = {};
-  selectFields.forEach(key => { options[key] = Number(document.getElementById(key).value); });
+  selectFields.forEach(key => {
+    const value = document.getElementById(key).value;
+    options[key] = key === 'time' && value === 'all' ? value : Number(value);
+  });
   booleanFields.forEach(key => { options[key] = document.getElementById(key).checked; });
   numberFields.forEach(key => {
     const input = document.getElementById(key);
@@ -41,6 +57,15 @@ function readOptions() {
 
 function render() {
   const options = readOptions();
+  const allTimes = options.time === 'all';
+  document.querySelector('#result-cards').hidden = allTimes;
+  document.querySelector('#breakdown-content').hidden = allTimes;
+  document.querySelector('#career-graph').hidden = !allTimes;
+  document.querySelector('#memoria').setAttribute('aria-labelledby', allTimes ? 'career-graph-title' : 'breakdown-title');
+  if (allTimes) {
+    renderCareerGraph(options);
+    return;
+  }
   const results = calculator.calculate(options);
   document.querySelector('#result-cards').innerHTML = results.map((result, index) => `
     <article class="result-card card-${index}">
@@ -72,11 +97,102 @@ function render() {
   document.querySelector('#breakdown-body').innerHTML = rows.map(([type, label, value]) => `<tr class="${type}"><th scope="row">${label}</th>${results.map(result => `<td>${formatNumber.format(typeof value === 'function' ? value(result) : result[value])}</td>`).join('')}</tr>`).join('');
 }
 
+function renderCareerGraph(options) {
+  const years = calculator.times.map(label => Number.parseFloat(label.replace(',', '.')));
+  if (years.some(year => !Number.isFinite(year)) || years[years.length - 1] <= years[0]) {
+    throw new Error('Os tempos de carreira não permitem construir o gráfico.');
+  }
+  const scenarios = careerRegimes.filter(regime => options[regime.id]).map(regime => ({
+    ...regime,
+    results: calculator.times.map((_, time) => calculator.calculate({
+      ...options, time, oldRegime: regime.id === 'oldRegime', prevcom: regime.id === 'prevcom'
+    }))
+  }));
+  if (!scenarios.length) {
+    throw new Error('Selecione pelo menos um regime para construir o gráfico.');
+  }
+  const values = scenarios.flatMap(scenario => scenario.results.flatMap(row => row.map(result => result.net)));
+  if (values.some(value => !Number.isFinite(value))) {
+    throw new Error('Os resultados não permitem construir o gráfico de remuneração.');
+  }
+  const lower = Math.min(14000, ...values);
+  const upper = Math.max(50000, ...values);
+  const left = 110, right = 770, top = 25, bottom = 270;
+  const x = year => left + (year - years[0]) / (years[years.length - 1] - years[0]) * (right - left);
+  const y = value => bottom - (value - lower) / (upper - lower) * (bottom - top);
+  const grid = Array.from({ length: 5 }, (_, index) => {
+    const value = lower + (upper - lower) * index / 4;
+    const position = y(value);
+    return `<line class="career-chart-grid" x1="${left}" y1="${position}" x2="${right}" y2="${position}"></line><text class="career-chart-axis" x="${left - 8}" y="${position + 4}" text-anchor="end">${formatNumber.format(value)}</text>`;
+  }).join('');
+  const ticks = years.map((year, index) => {
+    const last = index === years.length - 1;
+    const label = last ? calculator.times[index] : String(year).replace('.', ',');
+    return `<text class="career-chart-axis" x="${x(year)}" y="${bottom + (last ? 38 : 20)}" text-anchor="${last ? 'end' : 'middle'}">${label}</text>`;
+  }).join('');
+  const series = scenarios.map(scenario => calculator.careers.map((career, index) => {
+    const points = scenario.results.map((row, time) => `${x(years[time])},${y(row[index].net)}`).join(' ');
+    const circles = scenario.results.map((row, time) => {
+      const description = `${career.name}, ${calculator.times[time]}: ${formatMoney.format(row[index].net)} — ${scenario.name}`;
+      return `<circle class="career-chart-point career-chart-${index} career-regime-${scenario.id}" data-regime="${scenario.id}" data-career="${index}" data-time="${time}" cx="${x(years[time])}" cy="${y(row[index].net)}" r="4" tabindex="0" aria-label="${description}"><title>${description}</title></circle>`;
+    }).join('');
+    return `<polyline class="career-chart-line career-chart-${index}" data-career="${index}" data-regime="${scenario.id}" points="${points}"></polyline>${circles}`;
+  }).join('')).join('');
+  document.querySelector('#career-chart-content').innerHTML = `${grid}${ticks}<text class="career-chart-label" x="${(left + right) / 2}" y="330" text-anchor="middle">Tempo na carreira (anos)</text><text class="career-chart-label" transform="translate(18 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle">Remuneração líquida mensal (R$)</text>${series}`;
+  document.querySelector('#career-graph-legend').innerHTML = scenarios.map(scenario => calculator.careers.map((career, index) => `<li><span class="career-legend-swatch career-legend-${index} career-regime-${scenario.id}" aria-hidden="true"></span>${career.name} — ${scenario.name}</li>`).join('')).join('');
+  document.querySelector('#career-values-head').innerHTML = `<tr><th scope="col">TEMPO NA CARREIRA</th>${scenarios.map(scenario => calculator.careers.map(career => `<th scope="col">${career.name} — ${scenario.name}</th>`).join('')).join('')}</tr>`;
+  document.querySelector('#career-evolution-values').innerHTML = calculator.times.map((label, time) => `<tr><th scope="row">${label}</th>${scenarios.map(scenario => scenario.results[time].map((result, index) => `<td data-regime="${scenario.id}" data-career="${index}">${formatNumber.format(result.net)}</td>`).join('')).join('')}</tr>`).join('');
+  document.querySelector('#career-point-detail').textContent = 'Selecione um ponto ou consulte os valores abaixo.';
+}
+
+['focusin', 'pointerover', 'click'].forEach(eventName => {
+  document.querySelector('#career-chart').addEventListener(eventName, event => {
+    if (event.target.matches('.career-chart-point')) {
+      document.querySelector('#career-point-detail').textContent = event.target.getAttribute('aria-label');
+    }
+  });
+});
+
 form.addEventListener('input', event => {
-  if (event.target.id === 'oldRegime') {
-    document.getElementById('prevcom').checked = !event.target.checked;
-  } else if (event.target.id === 'prevcom') {
-    document.getElementById('oldRegime').checked = !event.target.checked;
+  const oldRegime = document.getElementById('oldRegime');
+  const prevcom = document.getElementById('prevcom');
+  const timeSelect = document.getElementById('time');
+  const allTimes = document.getElementById('all-times');
+  if (event.target === allTimes) {
+    timeSelect.value = allTimes.checked ? 'all' : lastIndividualTime;
+  }
+  const time = timeSelect.value;
+  const message = document.getElementById('career-regime-message');
+  if (event.target === timeSelect || event.target === allTimes) {
+    allTimes.checked = time === 'all';
+    if (time !== 'all') lastIndividualTime = time;
+    if (previousTime !== 'all' && time === 'all') {
+      document.querySelector('.career-values').open = true;
+    }
+    if (previousTime === 'all' && time !== 'all' && oldRegime.checked && prevcom.checked) {
+      oldRegime.checked = lastSingleRegime === 'oldRegime';
+      prevcom.checked = lastSingleRegime === 'prevcom';
+    }
+    previousTime = time;
+    message.textContent = '';
+  } else if (event.target.id === 'oldRegime' || event.target.id === 'prevcom') {
+    if (time === 'all') {
+      if (!oldRegime.checked && !prevcom.checked) {
+        event.target.checked = true;
+        message.textContent = 'Selecione pelo menos um regime.';
+      } else {
+        message.textContent = '';
+        if (oldRegime.checked && prevcom.checked) {
+          lastSingleRegime = event.target.id === 'oldRegime' ? 'prevcom' : 'oldRegime';
+        } else {
+          lastSingleRegime = oldRegime.checked ? 'oldRegime' : 'prevcom';
+        }
+      }
+    } else if (event.target.id === 'oldRegime') {
+      prevcom.checked = !event.target.checked;
+    } else {
+      oldRegime.checked = !event.target.checked;
+    }
   }
   render();
 });

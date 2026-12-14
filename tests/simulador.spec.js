@@ -131,3 +131,277 @@ test('a inflação não altera verbas indenizatórias e mantém seus controles i
   await page.locator('#location').selectOption('0');
   await expect(cellsFor('Auxílio por local de exercício')).not.toHaveText(locationBeforeControl);
 });
+
+test('ativa e desativa todos os anos com o novo controle, preservando a faixa anterior', async ({ page }) => {
+  const allTimes = page.getByRole('checkbox', { name: 'Todos Mostrar todos os anos' });
+  const time = page.locator('#time');
+  await expect(allTimes).not.toBeChecked();
+  await expect(allTimes.locator('..')).toHaveClass('switch');
+  await time.selectOption('3');
+  await page.locator('#inflation').check();
+  const individualValues = await page.locator('.card-value strong').allTextContents();
+  await allTimes.focus();
+  await page.keyboard.press('Space');
+  await expect(time).toHaveValue('all');
+  await expect(page.locator('#career-graph')).toBeVisible();
+  await expect(page.locator('#career-evolution-values')).toBeVisible();
+  await expect(page.locator('#result-cards')).toBeHidden();
+  await page.locator('#prevcom').check();
+  await page.locator('#career-values-toggle').click();
+  await allTimes.uncheck();
+  await expect(time).toHaveValue('3');
+  await expect(page.locator('#oldRegime')).toBeChecked();
+  await expect(page.locator('#prevcom')).not.toBeChecked();
+  await expect(page.locator('#inflation')).toBeChecked();
+  await expect(page.locator('#breakdown-content')).toBeVisible();
+  await expect(page.locator('#result-cards')).toBeVisible();
+  await expect(page.locator('.card-value strong')).toHaveText(individualValues);
+
+  await time.selectOption({ label: 'Todos' });
+  await expect(allTimes).toBeChecked();
+  await expect(page.locator('#career-evolution-values')).toBeVisible();
+  await page.locator('#career-values-toggle').click();
+  await expect(page.locator('#career-evolution-values')).toBeHidden();
+  await page.locator('#field').check();
+  await expect(page.locator('#career-evolution-values')).toBeHidden();
+  await time.selectOption('1');
+  await expect(allTimes).not.toBeChecked();
+  await allTimes.check();
+  await expect(page.locator('#career-evolution-values')).toBeVisible();
+  await page.locator('#reset').click();
+  await expect(allTimes).not.toBeChecked();
+  await expect(time).toHaveValue('0');
+  await expect(page.locator('#breakdown-content')).toBeVisible();
+  await allTimes.check();
+  await allTimes.uncheck();
+  await expect(time).toHaveValue('0');
+});
+
+test('compara as três carreiras em todas as faixas com escala proporcional', async ({ page }) => {
+  const expected = [];
+  for (let time = 0; time < 8; time++) {
+    await page.locator('#time').selectOption(String(time));
+    expected.push(await page.locator('#breakdown-body tr').filter({ hasText: 'Total líquido' }).locator('td').allTextContents());
+  }
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  await expect(page.locator('#breakdown-content')).toBeHidden();
+  await expect(page.locator('#result-cards')).toBeHidden();
+  await expect(page.locator('#career-graph')).toBeVisible();
+  await expect(page.locator('#career-chart polyline[data-career]')).toHaveCount(3);
+  await expect(page.locator('#career-chart circle[data-career]')).toHaveCount(24);
+  await expect(page.locator('#career-graph')).toContainText('Tempo na carreira');
+  await expect(page.locator('#career-graph')).toContainText('Remuneração líquida');
+  await expect(page.locator('#career-graph')).toContainText('12 anos ou mais');
+  await expect(page.locator('#career-evolution-values')).toBeVisible();
+  for (let time = 0; time < 8; time++) {
+    await expect(page.locator('#career-evolution-values tr').nth(time).locator('td')).toHaveText(expected[time]);
+  }
+  const points = page.locator('#career-chart circle[data-career="0"]');
+  await points.first().focus();
+  await expect(page.locator('#career-point-detail')).toContainText('Auditor de Controle Externo, 0 anos (início): R$');
+  const xs = await points.evaluateAll(nodes => nodes.slice(0, 3).map(node => Number(node.getAttribute('cx'))));
+  expect(xs[1] - xs[0]).toBeCloseTo(2 * (xs[2] - xs[1]), 5);
+});
+
+test('mantém a escala padrão e a amplia quando valores ficam fora dos limites', async ({ page }) => {
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  const ticks = page.locator('#career-chart line.career-chart-grid + text');
+  const points = page.locator('#career-chart circle[data-career]');
+  const number = text => Number(text.replaceAll('.', '').replace(',', '.'));
+  const expectPointsWithinAxis = async () => {
+    const positions = await points.evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cy'))));
+    expect(positions.every(position => position >= 25 && position <= 270)).toBe(true);
+  };
+  await expect(ticks.first()).toHaveText('14.000,00');
+  await expect(ticks.last()).toHaveText('50.000,00');
+  await page.locator('#inflation').check();
+  await expect(ticks.first()).toHaveText('14.000,00');
+  await expect(ticks.last()).toHaveText('50.000,00');
+
+  await page.locator('#prevcom').check();
+  await page.locator('#oldRegime').uncheck();
+  await page.locator('.advanced summary').click();
+  await page.locator('#rgps').fill('1000000');
+  expect(number(await ticks.first().textContent())).toBeLessThan(14000);
+  await expect(ticks.last()).toHaveText('50.000,00');
+  await expectPointsWithinAxis();
+
+  await page.locator('#rgps').fill('8475.55');
+  await page.locator('#field').check();
+  await page.locator('#fieldAmount').fill('20000');
+  await expect(ticks.first()).toHaveText('14.000,00');
+  await expect(ticks.last()).toHaveText('53.823,31');
+  await expectPointsWithinAxis();
+  await page.locator('#fieldAmount').fill('100000');
+  await expect(ticks.first()).toHaveText('14.000,00');
+  expect(number(await ticks.last().textContent())).toBeGreaterThan(50000);
+  await expectPointsWithinAxis();
+
+  await page.locator('#fieldAmount').fill('2415.03');
+  await expect(ticks.first()).toHaveText('14.000,00');
+  await expect(ticks.last()).toHaveText('50.000,00');
+});
+
+test('atualiza o gráfico, retorna à memória e restaura os parâmetros', async ({ page }) => {
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  const values = page.locator('#career-evolution-values tr').first().locator('td');
+  const initial = await values.allTextContents();
+  await page.locator('#career-chart circle[data-career="0"]').first().focus();
+  await expect(page.locator('#career-point-detail')).toContainText('Auditor de Controle Externo');
+  await page.locator('#inflation').check();
+  await expect(page.locator('#career-point-detail')).toHaveText('Selecione um ponto ou consulte os valores abaixo.');
+  await page.locator('#prevcom').check();
+  await page.locator('#oldRegime').uncheck();
+  await page.locator('#field').check();
+  await page.locator('.advanced summary').click();
+  await page.locator('#ceiling').fill('40000');
+  await expect(values).not.toHaveText(initial);
+  const updated = await values.allTextContents();
+  await page.locator('#time').selectOption('0');
+  await expect(page.locator('#career-graph')).toBeHidden();
+  await expect(page.locator('#result-cards')).toBeVisible();
+  await expect(page.locator('#breakdown-content')).toBeVisible();
+  await expect(page.locator('#breakdown-body tr').filter({ hasText: 'Total líquido' }).locator('td')).toHaveText(updated);
+  await expect(page.locator('#inflation')).toBeChecked();
+  await expect(page.locator('#field')).toBeChecked();
+  await expect(page.locator('#ceiling')).toHaveValue('40000');
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  await page.locator('#reset').click();
+  await expect(page.locator('#time')).toHaveValue('0');
+  await expect(page.locator('#inflation')).not.toBeChecked();
+  await expect(page.locator('#result-cards')).toBeVisible();
+  await expect(page.locator('#breakdown-content')).toBeVisible();
+  await expect(page.locator('#career-graph')).toBeHidden();
+});
+
+test('compara os 48 pontos com as memórias individuais dos dois regimes', async ({ page }) => {
+  const expected = {};
+  const careers = ['Auditor de Controle Externo', 'Analista de Controle Externo', 'Analista de Gestão'];
+  const times = ['0 anos (início)', '3 anos', '4,5 anos', '6 anos', '7,5 anos', '9 anos', '10,5 anos', '12 anos ou mais'];
+  const regimes = { oldRegime: 'Regime antigo RPPS', prevcom: 'Adesão à PREVCOM-PE' };
+  const totals = page.locator('#breakdown-body tr').filter({ hasText: 'Total líquido' }).locator('td');
+  for (const regime of ['oldRegime', 'prevcom']) {
+    await page.locator(`#${regime}`).check();
+    expected[regime] = [];
+    for (let time = 0; time < 8; time++) {
+      await page.locator('#time').selectOption(String(time));
+      expected[regime].push(await totals.allTextContents());
+    }
+  }
+  await page.evaluate(() => {
+    window.regimeCalls = [];
+    const calculate = SalaryCalculator.calculate;
+    SalaryCalculator.calculate = options => {
+      window.regimeCalls.push({ ...options });
+      return calculate(options);
+    };
+  });
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  await page.locator('#oldRegime').check();
+  await expect(page.locator('#career-chart polyline[data-career]')).toHaveCount(6);
+  await expect(page.locator('#career-chart circle[data-career]')).toHaveCount(48);
+  await expect(page.locator('#career-graph')).toContainText('abate-teto');
+  for (const regime of ['oldRegime', 'prevcom']) {
+    for (let time = 0; time < 8; time++) {
+      for (let career = 0; career < 3; career++) {
+        const point = page.locator(`#career-chart circle[data-regime="${regime}"][data-career="${career}"][data-time="${time}"]`);
+        const cell = page.locator(`#career-evolution-values tr`).nth(time).locator(`td[data-regime="${regime}"][data-career="${career}"]`);
+        const description = await point.getAttribute('aria-label');
+        expect(description).toContain(careers[career]);
+        expect(description).toContain(times[time]);
+        expect(description).toContain(regimes[regime]);
+        expect(description).toContain(expected[regime][time][career]);
+        await expect(cell).toHaveText(expected[regime][time][career]);
+      }
+    }
+  }
+  const allCalls = await page.evaluate(() => window.regimeCalls);
+  expect(allCalls).toHaveLength(24);
+  const calls = allCalls.slice(-16);
+  expect(calls).toHaveLength(16);
+  expect(calls.every(call => Number.isInteger(call.time) && call.time >= 0 && call.time < 8 && call.oldRegime !== call.prevcom)).toBe(true);
+  expect(new Set(calls.map(call => `${call.time}:${call.oldRegime}`)).size).toBe(16);
+});
+
+test('preserva o último regime individual nas transições e impede seleção vazia', async ({ page }) => {
+  const oldRegime = page.locator('#oldRegime');
+  const prevcom = page.locator('#prevcom');
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  await oldRegime.click();
+  await expect(oldRegime).toBeChecked();
+  await expect(page.locator('#career-regime-message')).toContainText('pelo menos um regime');
+  await prevcom.check();
+  await expect(page.locator('#career-chart circle[data-career]')).toHaveCount(48);
+  await oldRegime.uncheck();
+  await expect(page.locator('#career-chart circle[data-career]')).toHaveCount(24);
+  await oldRegime.check();
+  await page.locator('#time').selectOption('1');
+  await expect(prevcom).toBeChecked();
+  await expect(oldRegime).not.toBeChecked();
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  await oldRegime.check();
+  await prevcom.uncheck();
+  await prevcom.check();
+  await page.locator('#time').selectOption('0');
+  await expect(oldRegime).toBeChecked();
+  await expect(prevcom).not.toBeChecked();
+  await expect(page.locator('#result-cards')).toBeVisible();
+});
+
+test('recalcula os dois regimes e usa escala comum para todos os valores', async ({ page }) => {
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  await page.locator('#prevcom').check();
+  const ticks = page.locator('#career-chart line.career-chart-grid + text');
+  await expect(ticks.first()).toHaveText('14.000,00');
+  await expect(ticks.last()).toHaveText('50.000,00');
+  const cells = page.locator('#career-evolution-values td');
+  const initial = await cells.allTextContents();
+  await page.locator('#inflation').check();
+  await page.locator('#field').check();
+  await page.locator('.advanced summary').click();
+  await page.locator('#ceiling').fill('40000');
+  const updated = await cells.allTextContents();
+  expect(updated).toHaveLength(48);
+  expect(updated).not.toEqual(initial);
+  await expect(page.locator('#oldRegime')).toBeChecked();
+  await expect(page.locator('#prevcom')).toBeChecked();
+  for (const [regimeIndex, regime] of ['oldRegime', 'prevcom'].entries()) {
+    await page.locator('#time').selectOption('0');
+    await page.locator(`#${regime}`).check();
+    for (let time = 0; time < 8; time++) {
+      await page.locator('#time').selectOption(String(time));
+      const expected = updated.slice(time * 6 + regimeIndex * 3, time * 6 + regimeIndex * 3 + 3);
+      await expect(page.locator('#breakdown-body tr').filter({ hasText: 'Total líquido' }).locator('td')).toHaveText(expected);
+    }
+  }
+  await page.locator('#time').selectOption({ label: 'Todos' });
+  await page.locator('#oldRegime').check();
+  await page.locator('#rgps').fill('1000000');
+  expect(Number((await ticks.first().textContent()).replaceAll('.', '').replace(',', '.'))).toBeLessThan(14000);
+  await page.locator('#rgps').fill('8475.55');
+  await page.locator('#fieldAmount').fill('100000');
+  expect(Number((await ticks.last().textContent()).replaceAll('.', '').replace(',', '.'))).toBeGreaterThan(50000);
+  const positions = await page.locator('#career-chart circle[data-career]').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cy'))));
+  expect(positions.every(position => position >= 25 && position <= 270)).toBe(true);
+  await page.locator('#reset').click();
+  await expect(page.locator('#time')).toHaveValue('0');
+  await expect(page.locator('#oldRegime')).toBeChecked();
+  await expect(page.locator('#prevcom')).not.toBeChecked();
+});
+
+for (const net of [0, -250, 300]) {
+  test(`apresenta séries coincidentes com líquido ${net}`, async ({ page }) => {
+    await page.evaluate(value => {
+      const original = SalaryCalculator.calculate;
+      SalaryCalculator.calculate = options => original(options).map(result => ({ ...result, net: value }));
+    }, net);
+    await page.locator('#time').selectOption({ label: 'Todos' });
+    await page.locator('#prevcom').check();
+    const points = page.locator('#career-chart circle[data-career]');
+    await expect(points).toHaveCount(48);
+    const coordinates = await points.evaluateAll(nodes => nodes.map(node => [Number(node.getAttribute('cx')), Number(node.getAttribute('cy'))]));
+    expect(coordinates.every(pair => pair.every(Number.isFinite))).toBe(true);
+    const formatted = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(net);
+    await expect(page.locator('#career-evolution-values tr').first().locator('td')).toHaveText(Array(6).fill(formatted));
+  });
+}

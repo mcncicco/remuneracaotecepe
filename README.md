@@ -26,6 +26,24 @@ antes de publicar atualizações dos resultados, execute
 contêm dados pessoais, são ignorados pelo Git e precisam estar disponíveis
 localmente; não os anexe nem compartilhe saídas brutas de falhas.
 
+No simulador, ative **Todos** abaixo de tempo na carreira
+(ou selecione **Todos** no seletor) para comparar a evolução da remuneração
+líquida estimada das três carreiras. A tabela **Consultar valores por tempo e
+carreira** abre automaticamente e pode ser recolhida; selecione também um ponto
+do gráfico para consultar seu valor. Em telas
+pequenas, deslize o gráfico horizontalmente. A última faixa é **12 anos ou
+mais**, sem projeção além das faixas existentes. Selecione um tempo individual
+para voltar à memória de cálculo, ou desmarque a caixa para retornar à última
+faixa individual selecionada.
+O eixo vertical usa R$ 14.000 a R$ 50.000 como limites padrão e se amplia
+automaticamente quando algum valor calculado está fora desse intervalo.
+No gráfico, marque os dois controles previdenciários para comparar os regimes;
+os pontos identificam carreira e regime. Ao voltar à memória com ambos marcados,
+permanece o regime que estava sozinho antes da última seleção conjunta. A
+planilha exibe o abate-teto, mas não o inclui nos descontos do regime antigo;
+no cenário com PREVCOM, inclui. Confira a regra aplicável antes de usar os
+resultados.
+
 No GitHub Actions, `npm run test:ci` executa os testes Node com saída bruta
 suprimida e a suíte Playwright. Pull requests executam testes, mas não publicam.
 Em pushes para `main` ou `adocao-spec-kit`, depois dos testes, o workflow publica
