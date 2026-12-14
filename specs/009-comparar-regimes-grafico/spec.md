@@ -25,7 +25,7 @@ Como pessoa que compara regimes previdenciários, quero selecionar ambos no grá
 3. **Given** um ponto de qualquer cenário, **When** comparado à memória individual da mesma carreira, faixa, regime e parâmetros, **Then** o valor líquido coincide em centavos.
 4. **Given** os dois regimes selecionados, **When** a pessoa desmarca um deles, **Then** apenas as três séries do regime restante permanecem.
 5. **Given** um único regime selecionado no gráfico, **When** a pessoa tenta desmarcá-lo, **Then** ele permanece selecionado e o gráfico continua apresentando um cenário.
-6. **Given** o gráfico de comparação, **When** a pessoa consulta as informações sobre os resultados, **Then** encontra a indicação de estimativa e a diferença de tratamento do abate-teto, sem afirmação de correção jurídica.
+6. **Given** o gráfico de comparação, **When** a pessoa consulta as informações sobre os resultados, **Then** encontra a indicação de estimativa e o tratamento do abate-teto, sem afirmação de correção jurídica.
 7. **Given** os valores dos regimes selecionados, **When** todos estão entre R$ 14.000 e R$ 50.000, **Then** esses são os limites do eixo vertical; quando algum valor estiver fora, o eixo se amplia para incluí-lo.
 
 ---
@@ -51,7 +51,7 @@ Como pessoa que explora cenários, quero que ambos os regimes reflitam minhas es
 - Linhas e pontos podem coincidir: carreira, regime, tempo e valor continuam consultáveis sem depender apenas de cor ou de apontador.
 - Valores iguais, zero ou negativos devem continuar apresentados e consultáveis.
 - As faixas fracionárias e “12 anos ou mais” permanecem disponíveis; não há projeção além da última faixa.
-- A diferença de tratamento do abate-teto já existente entre os cenários pode influenciar a comparação e não deve ser apresentada como conclusão jurídica.
+- O abate-teto integra os descontos dos dois regimes; sua aplicação não deve ser apresentada como conclusão jurídica.
 - O gráfico e a alternativa textual devem funcionar em computador e celular.
 
 ## Requirements *(mandatory)*
@@ -67,7 +67,7 @@ Como pessoa que explora cenários, quero que ambos os regimes reflitam minhas es
 - **FR-007**: Ao escolher um tempo individual, o simulador MUST restaurar memória e cartões, preservar os demais parâmetros e manter o regime selecionado sozinho no gráfico; se ambos estiverem selecionados, MUST manter aquele que estava selecionado sozinho imediatamente antes da seleção conjunta mais recente.
 - **FR-008**: Na memória individual, a seleção de um regime MUST continuar desmarcando o outro; restaurar parâmetros MUST manter os padrões existentes.
 - **FR-009**: A comparação MUST manter os cálculos existentes de cada cenário separados, sem interpretar a seleção simultânea como adesão aos dois regimes em um único cálculo.
-- **FR-010**: O gráfico MUST indicar que os valores são estimados e informar que o simulador trata o abate-teto de forma diferente nos dois cenários, sem afirmar que essa diferença está correta juridicamente.
+- **FR-010**: O gráfico MUST indicar que os valores são estimados e informar que o abate-teto integra os descontos dos dois cenários, sem afirmar que a regra está correta juridicamente.
 - **FR-011**: A comparação MUST manter os tempos e carreiras existentes, a ordem cronológica, os eixos de anos e reais e a utilização em computador e celular.
 - **FR-012**: O eixo vertical MUST manter os limites padrão de R$ 14.000 e R$ 50.000 e ampliar apenas os limites necessários para incluir os valores de todos os regimes selecionados.
 
@@ -92,6 +92,6 @@ Como pessoa que explora cenários, quero que ambos os regimes reflitam minhas es
 
 - Esta funcionalidade depende do gráfico de evolução das três carreiras especificado em `specs/008-grafico-evolucao-salarial`.
 - Os dois regimes são cenários alternativos para comparação; não representam uma adesão simultânea real.
-- As fórmulas existentes, inclusive a particularidade do abate-teto, não serão alteradas nesta funcionalidade. A diferença deverá ser informada de forma clara, sem validar sua correção legal.
+- Atualização posterior: por solicitação da pessoa usuária, o abate-teto passou a integrar os descontos também no regime antigo RPPS; sua aplicação não foi validada juridicamente.
 - Ao entrar no gráfico, inicialmente permanece selecionado apenas o regime escolhido na memória; a pessoa pode acrescentar o outro.
 - Não há nova faixa, projeção, exportação nem análise da legislação no escopo.

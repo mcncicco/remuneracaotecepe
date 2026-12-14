@@ -4,6 +4,8 @@
 
 **Input**: Feature specification from `specs/009-comparar-regimes-grafico/spec.md`
 
+> Atualização posterior: o abate-teto passou a integrar os descontos dos dois regimes. As referências abaixo ao tratamento diferente registram o planejamento original.
+
 ## Summary
 
 Permitir que os controles de regime selecionem um ou dois cenários no modo “Todos”, exibindo até seis séries e 48 valores líquidos. Calcular cada regime separadamente com as fórmulas atuais, identificar cada combinação e manter uma alternativa textual acessível. Ao retornar à memória, restaurar a seleção exclusiva; se ambos estiverem ativos, preservar o regime que estava sozinho antes da seleção conjunta mais recente. Informar a diferença existente no tratamento do abate-teto sem concluir sobre sua validade jurídica.

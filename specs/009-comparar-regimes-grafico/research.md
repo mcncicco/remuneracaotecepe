@@ -1,5 +1,7 @@
 # Research: Comparação de regimes no gráfico
 
+> Atualização posterior: o abate-teto passou a integrar os descontos dos dois regimes; a decisão de transparência abaixo registra o comportamento anterior.
+
 ## Estado e transições
 
 **Decision**: Reutilizar os dois controles existentes com regras conforme o modo. Na memória, manter a alternância exclusiva atual. Em “Todos”, permitir um ou ambos, rejeitando a desmarcação do último com indicação acessível. Guardar o regime que estava sozinho imediatamente antes da seleção conjunta mais recente; ao sair com ambos ativos, restaurá-lo. Se houver apenas um, mantê-lo.

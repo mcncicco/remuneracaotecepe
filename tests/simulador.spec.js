@@ -33,7 +33,9 @@ test('limita as contribuições ao teto e atualiza memória e gráfico', async (
   await expect(auditor('Abate teto')).toHaveText('2.209,60');
   await expect(auditor('Contribuição previdenciária')).toHaveText('5.858,37');
   await expect(auditor('Imposto de renda (IRPF)')).toHaveText('8.987,73');
-  await expect(auditor('Total líquido')).toHaveText('34.271,06');
+  await expect(auditor('Descontos')).toHaveText('17.055,69');
+  await expect(auditor('Total líquido')).toHaveText('32.061,46');
+  await expect(page.locator('.card-value strong').first()).toHaveText(/32\.061,46/);
   await page.locator('.advanced summary').click();
   await page.locator('#ceiling').fill('46366.19');
   await expect(auditor('Abate teto')).toHaveText('0,00');
@@ -43,7 +45,7 @@ test('limita as contribuições ao teto e atualiza memória e gráfico', async (
   await page.locator('#all-times').check();
   await page.locator('#prevcom').check();
   const row = page.locator('#career-evolution-values tr').nth(5);
-  await expect(row.locator('td[data-regime="oldRegime"][data-career="0"]')).toHaveText('34.271,06');
+  await expect(row.locator('td[data-regime="oldRegime"][data-career="0"]')).toHaveText('32.061,46');
   await expect(row.locator('td[data-regime="prevcom"][data-career="0"]')).toHaveText('33.392,09');
 });
 

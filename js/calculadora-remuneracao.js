@@ -24,7 +24,7 @@ const SalaryCalculator = (() => {
       const prevcom = options.prevcom ? Math.max(0, cappedGross - options.rgps) * 0.085 : 0;
       const pension = (options.oldRegime ? cappedGross : Math.min(cappedGross, options.rgps)) * 0.14;
       const tax = (cappedGross - pension - (options.oldRegime ? 0 : prevcom)) * 0.275 - options.taxDeduction;
-      const deductions = pension + prevcom + tax + (options.oldRegime ? 0 : ceilingReduction);
+      const deductions = pension + prevcom + tax + ceilingReduction;
       const healthNominal = Math.max((originalBasePay + originalIncentive) * 0.06, options.ceiling * 0.9025 * 0.042);
       const health = Math.max(healthNominal * (options.health50 ? 1.5 : 1), 1757.51);
       const food = 2470.60;

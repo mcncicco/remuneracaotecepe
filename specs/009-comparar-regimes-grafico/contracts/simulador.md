@@ -21,9 +21,9 @@ Outros parâmetros permanecem inalterados nas transições de tempo e seleção 
 - A legenda diferencia combinações sem depender exclusivamente de cor. A consulta textual é estruturada com cabeçalhos de carreira, regime e tempo e permite consultar todos os valores, inclusive pontos sobrepostos, por teclado ou toque.
 - Os valores em todos os pontos e na tabela coincidem em centavos com a memória individual equivalente, inclusive após atualização de parâmetros.
 - A escala vertical usa R$ 14.000 a R$ 50.000 por padrão e amplia somente os limites necessários para incluir todos os valores ativos; valores iguais, negativos ou zero não geram posições inválidas.
-- O gráfico apresenta a indicação de estimativa e um aviso sobre a diferença existente de tratamento do abate-teto, sem alegar sua correção legal.
+- O gráfico apresenta a indicação de estimativa e informa que o abate-teto integra os descontos dos dois regimes, sem alegar sua correção legal.
 - A região da memória preserva seu alvo de navegação; no modo “Todos”, os cartões permanecem ocultos.
 
 ## Segurança de cálculo
 
-Cada chamada usa uma faixa numérica e exatamente um dos pares de booleanos do [modelo](../data-model.md). Selecionar ambos os controles no gráfico não combina os dois regimes em um único cálculo. Não há alteração nas fórmulas nem envio de dados pessoais.
+Cada chamada usa uma faixa numérica e exatamente um dos pares de booleanos do [modelo](../data-model.md). Selecionar ambos os controles no gráfico não combina os dois regimes em um único cálculo. Não há envio de dados pessoais.
