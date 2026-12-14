@@ -47,6 +47,10 @@ test('permite consultar e atualizar a evolução no celular', async ({ page }) =
   await expect(page.locator('#result-cards')).toBeHidden();
   await page.locator('#career-chart circle[data-career="0"]').first().tap();
   await expect(page.locator('#career-point-detail')).toContainText('Auditor de Controle Externo, 0 anos (início): R$');
+  await expect(page.locator('#career-chart-projection')).toBeVisible();
+  await expect(page.locator('#career-chart-projection text')).toHaveText(
+    await page.locator('#career-evolution-values tr').first().locator('td').first().textContent()
+  );
   const toggle = page.locator('#career-values-toggle');
   await toggle.focus();
   await page.keyboard.press('Enter');

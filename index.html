@@ -123,6 +123,11 @@
     .career-graph-scroll svg { display: block; width: 100%; min-width: 650px; height: auto; }
     .career-chart-grid { stroke: #e1e7e2; stroke-width: 1; }
     .career-chart-axis { fill: #364b42; font-size: 12px; }
+    .career-chart-projection { pointer-events: none; }
+    .career-chart-projection[hidden] { display: none; }
+    .career-chart-projection line { stroke: #364b42; stroke-width: 1; stroke-dasharray: 4 3; }
+    .career-chart-projection rect { fill: #fff; }
+    .career-chart-projection text { fill: var(--green-dark); font-size: 12px; font-weight: 700; }
     .career-chart-label { fill: #1f302d; font-size: 14px; font-weight: 700; }
     .career-chart-line { fill: none; stroke-width: 3; }
     .career-chart-0 { stroke: #174b40; }
@@ -161,7 +166,7 @@
   <script defer src="js/nomeacoes-concurso.js?v=20261115-2"></script>
   <script defer src="js/vagas-concurso.js?v=20261204-1"></script>
   <script defer src="js/classificacao-concurso.js?v=20261208-2"></script>
-  <script defer src="js/controlador-site.js?v=20261214-5"></script>
+  <script defer src="js/controlador-site.js?v=20261214-6"></script>
   <script defer src="js/metricas-tempo-real.js?v=20261116-2"></script>
 </head>
 <body>
@@ -222,7 +227,7 @@
               <div class="career-graph-scroll" tabindex="0" aria-label="Gráfico de evolução da remuneração líquida">
                 <svg id="career-chart" viewBox="0 0 800 360" role="img" aria-labelledby="career-chart-title" aria-describedby="career-chart-description">
                   <title id="career-chart-title">Evolução da remuneração líquida estimada</title>
-                  <desc id="career-chart-description">Comparação de três carreiras e dos regimes selecionados por tempo em anos. Os valores de todos os pontos estão disponíveis na tabela abaixo.</desc>
+                  <desc id="career-chart-description">Comparação de três carreiras e dos regimes selecionados por tempo em anos. Ao consultar um ponto, seu valor é projetado no eixo vertical. Os valores de todos os pontos estão disponíveis na tabela abaixo.</desc>
                   <g id="career-chart-content"></g>
                 </svg>
               </div>

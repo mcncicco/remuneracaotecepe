@@ -134,11 +134,11 @@ function renderCareerGraph(options) {
     const points = scenario.results.map((row, time) => `${x(years[time])},${y(row[index].net)}`).join(' ');
     const circles = scenario.results.map((row, time) => {
       const description = `${career.name}, ${calculator.times[time]}: ${formatMoney.format(row[index].net)} — ${scenario.name}`;
-      return `<circle class="career-chart-point career-chart-${index} career-regime-${scenario.id}" data-regime="${scenario.id}" data-career="${index}" data-time="${time}" cx="${x(years[time])}" cy="${y(row[index].net)}" r="4" tabindex="0" aria-label="${description}"><title>${description}</title></circle>`;
+      return `<circle class="career-chart-point career-chart-${index} career-regime-${scenario.id}" data-regime="${scenario.id}" data-career="${index}" data-time="${time}" data-value="${formatNumber.format(row[index].net)}" cx="${x(years[time])}" cy="${y(row[index].net)}" r="4" tabindex="0" aria-label="${description}"><title>${description}</title></circle>`;
     }).join('');
     return `<polyline class="career-chart-line career-chart-${index}" data-career="${index}" data-regime="${scenario.id}" points="${points}"></polyline>${circles}`;
   }).join('')).join('');
-  document.querySelector('#career-chart-content').innerHTML = `${grid}${ticks}<text class="career-chart-label" x="${(left + right) / 2}" y="330" text-anchor="middle">Tempo na carreira (anos)</text><text class="career-chart-label" transform="translate(18 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle">Remuneração líquida mensal (R$)</text>${series}`;
+  document.querySelector('#career-chart-content').innerHTML = `${grid}${ticks}<text class="career-chart-label" x="${(left + right) / 2}" y="330" text-anchor="middle">Tempo na carreira (anos)</text><text class="career-chart-label" transform="translate(18 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle">Remuneração líquida mensal (R$)</text><g id="career-chart-projection" class="career-chart-projection" aria-hidden="true" hidden><line x1="${left}"></line><rect></rect><text x="${left - 8}" text-anchor="end"></text></g>${series}`;
   document.querySelector('#career-graph-legend').innerHTML = scenarios.map(scenario => calculator.careers.map((career, index) => `<li><span class="career-legend-swatch career-legend-${index} career-regime-${scenario.id}" aria-hidden="true"></span>${career.name} — ${scenario.name}</li>`).join('')).join('');
   document.querySelector('#career-values-head').innerHTML = `<tr><th scope="col">TEMPO NA CARREIRA</th>${scenarios.map(scenario => calculator.careers.map(career => `<th scope="col">${career.name} — ${scenario.name}</th>`).join('')).join('')}</tr>`;
   document.querySelector('#career-evolution-values').innerHTML = calculator.times.map((label, time) => `<tr><th scope="row">${label}</th>${scenarios.map(scenario => scenario.results[time].map((result, index) => `<td data-regime="${scenario.id}" data-career="${index}">${formatNumber.format(result.net)}</td>`).join('')).join('')}</tr>`).join('');
@@ -149,6 +149,22 @@ function renderCareerGraph(options) {
   document.querySelector('#career-chart').addEventListener(eventName, event => {
     if (event.target.matches('.career-chart-point')) {
       document.querySelector('#career-point-detail').textContent = event.target.getAttribute('aria-label');
+      const projection = document.querySelector('#career-chart-projection');
+      const line = projection.querySelector('line');
+      const label = projection.querySelector('text');
+      const position = event.target.getAttribute('cy');
+      line.setAttribute('x2', event.target.getAttribute('cx'));
+      line.setAttribute('y1', position);
+      line.setAttribute('y2', position);
+      label.setAttribute('y', Number(position) + 4);
+      label.textContent = event.target.dataset.value;
+      projection.removeAttribute('hidden');
+      const bounds = label.getBBox();
+      const background = projection.querySelector('rect');
+      background.setAttribute('x', bounds.x - 3);
+      background.setAttribute('y', bounds.y - 1);
+      background.setAttribute('width', bounds.width + 6);
+      background.setAttribute('height', bounds.height + 2);
     }
   });
 });

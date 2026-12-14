@@ -229,6 +229,33 @@ test('compara as três carreiras em todas as faixas com escala proporcional', as
   expect(xs[1] - xs[0]).toBeCloseTo(2 * (xs[2] - xs[1]), 5);
 });
 
+test('projeta no eixo o valor do ponto consultado e limpa a projeção ao recalcular', async ({ page }) => {
+  await page.locator('#all-times').check();
+  await page.locator('#prevcom').check();
+  const projection = page.locator('#career-chart-projection');
+  const line = projection.locator('line');
+  const label = projection.locator('text');
+  await expect(projection).toBeHidden();
+
+  const checkPoint = async (regime, career, time, action) => {
+    const point = page.locator(`#career-chart circle[data-regime="${regime}"][data-career="${career}"][data-time="${time}"]`);
+    const cell = page.locator('#career-evolution-values tr').nth(time).locator(`td[data-regime="${regime}"][data-career="${career}"]`);
+    await point[action]();
+    await expect(projection).toBeVisible();
+    await expect(label).toHaveText(await cell.textContent());
+    await expect(line).toHaveAttribute('x1', '110');
+    await expect(line).toHaveAttribute('x2', await point.getAttribute('cx'));
+    await expect(line).toHaveAttribute('y1', await point.getAttribute('cy'));
+    await expect(line).toHaveAttribute('y2', await point.getAttribute('cy'));
+  };
+  await checkPoint('oldRegime', 0, 5, 'focus');
+  await checkPoint('prevcom', 1, 3, 'hover');
+  await checkPoint('prevcom', 2, 7, 'click');
+  await page.locator('#inflation').check();
+  await expect(projection).toBeHidden();
+  await checkPoint('prevcom', 2, 7, 'focus');
+});
+
 test('mantém a escala padrão e a amplia quando valores ficam fora dos limites', async ({ page }) => {
   await page.locator('#time').selectOption({ label: 'Todos' });
   const ticks = page.locator('#career-chart line.career-chart-grid + text');
@@ -429,5 +456,7 @@ for (const net of [0, -250, 300]) {
     expect(coordinates.every(pair => pair.every(Number.isFinite))).toBe(true);
     const formatted = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(net);
     await expect(page.locator('#career-evolution-values tr').first().locator('td')).toHaveText(Array(6).fill(formatted));
+    await points.last().focus();
+    await expect(page.locator('#career-chart-projection text')).toHaveText(formatted);
   });
 }
