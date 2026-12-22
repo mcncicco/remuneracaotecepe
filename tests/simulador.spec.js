@@ -298,43 +298,56 @@ test('exibe resumo consolidado da memória no tooltip do ponto consultado', asyn
   await expect(tooltip).toBeHidden();
 });
 
-test('mantém a escala padrão e a amplia quando valores ficam fora dos limites', async ({ page }) => {
+test('limita a escala vertical a dois mil abaixo do menor e acima do maior líquido ativo', async ({ page }) => {
   await page.locator('#time').selectOption({ label: 'Todos' });
   const ticks = page.locator('#career-chart line.career-chart-grid + text');
   const points = page.locator('#career-chart circle[data-career]');
   const number = text => Number(text.replaceAll('.', '').replace(',', '.'));
+  const numberFromText = text => number(text);
+  const netLimits = async () => {
+    const values = await page.locator('#career-evolution-values td').allTextContents();
+    const nets = values.map(numberFromText);
+    return { minimum: Math.min(...nets), maximum: Math.max(...nets) };
+  };
+  const expectedLowerText = async () => new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format((await netLimits()).minimum - 2000);
+  const expectedUpperText = async () => new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format((await netLimits()).maximum + 2000);
   const expectPointsWithinAxis = async () => {
     const positions = await points.evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cy'))));
     expect(positions.every(position => position >= 25 && position <= 270)).toBe(true);
   };
-  await expect(ticks.first()).toHaveText('14.000,00');
-  await expect(ticks.last()).toHaveText('50.000,00');
+  await expect(ticks.first()).toHaveText(await expectedLowerText());
+  await expect(ticks.last()).toHaveText(await expectedUpperText());
   await page.locator('#inflation').check();
-  await expect(ticks.first()).toHaveText('14.000,00');
-  await expect(ticks.last()).toHaveText('50.000,00');
+  await expect(ticks.first()).toHaveText(await expectedLowerText());
+  await expect(ticks.last()).toHaveText(await expectedUpperText());
 
   await page.locator('#prevcom').check();
   await page.locator('#oldRegime').uncheck();
   await page.locator('.advanced summary').click();
   await page.locator('#ceiling').fill('7000');
-  expect(number(await ticks.first().textContent())).toBeLessThan(14000);
-  await expect(ticks.last()).toHaveText('50.000,00');
+  await expect(ticks.first()).toHaveText(await expectedLowerText());
+  await expect(ticks.last()).toHaveText(await expectedUpperText());
   await expectPointsWithinAxis();
 
   await page.locator('#ceiling').fill('41845.48');
   await page.locator('#field').check();
   await page.locator('#fieldAmount').fill('20000');
-  await expect(ticks.first()).toHaveText('14.000,00');
-  await expect(ticks.last()).toHaveText('53.823,31');
+  await expect(ticks.first()).toHaveText(await expectedLowerText());
+  await expect(ticks.last()).toHaveText(await expectedUpperText());
   await expectPointsWithinAxis();
   await page.locator('#fieldAmount').fill('100000');
-  await expect(ticks.first()).toHaveText('14.000,00');
-  expect(number(await ticks.last().textContent())).toBeGreaterThan(50000);
+  await expect(ticks.first()).toHaveText(await expectedLowerText());
+  await expect(ticks.last()).toHaveText(await expectedUpperText());
   await expectPointsWithinAxis();
 
   await page.locator('#fieldAmount').fill('2415.03');
-  await expect(ticks.first()).toHaveText('14.000,00');
-  await expect(ticks.last()).toHaveText('50.000,00');
+  await expect(ticks.last()).toHaveText(await expectedUpperText());
 });
 
 test('atualiza o gráfico, retorna à memória e restaura os parâmetros', async ({ page }) => {
@@ -447,8 +460,21 @@ test('recalcula os dois regimes e usa escala comum para todos os valores', async
   await page.locator('#time').selectOption({ label: 'Todos' });
   await page.locator('#prevcom').check();
   const ticks = page.locator('#career-chart line.career-chart-grid + text');
-  await expect(ticks.first()).toHaveText('14.000,00');
-  await expect(ticks.last()).toHaveText('50.000,00');
+  const netLimits = async () => {
+    const values = await page.locator('#career-evolution-values td').allTextContents();
+    const nets = values.map(value => Number(value.replaceAll('.', '').replace(',', '.')));
+    return { minimum: Math.min(...nets), maximum: Math.max(...nets) };
+  };
+  const expectedLowerText = async () => new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format((await netLimits()).minimum - 2000);
+  const expectedUpperText = async () => new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format((await netLimits()).maximum + 2000);
+  await expect(ticks.first()).toHaveText(await expectedLowerText());
+  await expect(ticks.last()).toHaveText(await expectedUpperText());
   const cells = page.locator('#career-evolution-values td');
   const initial = await cells.allTextContents();
   await page.locator('#inflation').check();
@@ -472,10 +498,10 @@ test('recalcula os dois regimes e usa escala comum para todos os valores', async
   await page.locator('#time').selectOption({ label: 'Todos' });
   await page.locator('#oldRegime').check();
   await page.locator('#ceiling').fill('7000');
-  expect(Number((await ticks.first().textContent()).replaceAll('.', '').replace(',', '.'))).toBeLessThan(14000);
+  await expect(ticks.first()).toHaveText(await expectedLowerText());
   await page.locator('#ceiling').fill('40000');
   await page.locator('#fieldAmount').fill('100000');
-  expect(Number((await ticks.last().textContent()).replaceAll('.', '').replace(',', '.'))).toBeGreaterThan(50000);
+  await expect(ticks.last()).toHaveText(await expectedUpperText());
   const positions = await page.locator('#career-chart circle[data-career]').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cy'))));
   expect(positions.every(position => position >= 25 && position <= 270)).toBe(true);
   await page.locator('#reset').click();

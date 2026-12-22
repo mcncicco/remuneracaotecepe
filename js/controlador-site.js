@@ -160,8 +160,8 @@ function renderCareerGraph(options) {
   if (values.some(value => !Number.isFinite(value))) {
     throw new Error('Os resultados não permitem construir o gráfico de remuneração.');
   }
-  const lower = Math.min(14000, ...values);
-  const upper = Math.max(50000, ...values);
+  const lower = Math.min(...values) - 2000;
+  const upper = Math.max(...values) + 2000;
   const left = 110, right = 770, top = 25, bottom = 270;
   const x = year => left + (year - years[0]) / (years[years.length - 1] - years[0]) * (right - left);
   const y = value => bottom - (value - lower) / (upper - lower) * (bottom - top);

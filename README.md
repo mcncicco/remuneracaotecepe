@@ -37,8 +37,8 @@ horizontalmente. A última faixa é **12 anos ou
 mais**, sem projeção além das faixas existentes. Selecione um tempo individual
 para voltar à memória de cálculo, ou desmarque a caixa para retornar à última
 faixa individual selecionada.
-O eixo vertical usa R$ 14.000 a R$ 50.000 como limites padrão e se amplia
-automaticamente quando algum valor calculado está fora desse intervalo.
+O limite inferior é sempre dois mil reais abaixo do menor líquido ativo no
+gráfico, e o limite superior é dois mil reais acima do maior líquido ativo.
 No gráfico, marque os dois controles previdenciários para comparar os regimes;
 os pontos identificam carreira e regime. Ao voltar à memória com ambos marcados,
 permanece o regime que estava sozinho antes da última seleção conjunta. O
