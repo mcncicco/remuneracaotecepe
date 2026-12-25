@@ -156,6 +156,47 @@
     .career-values summary { color: var(--green); font-size: 12px; font-weight: 700; }
     .career-values summary:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
     .career-values .table-scroll { margin-top: 10px; }
+    .mode-evolution-filters { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 12px 0 18px; }
+    .mode-filter-box { min-width: 0; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    .mode-filter-box legend { margin-left: 10px; padding: 0 6px; color: var(--green); font-size: 12px; font-weight: 700; }
+    .mode-filter-actions { display: flex; gap: 8px; padding: 10px 12px 6px; border-bottom: 1px solid #edf1ed; }
+    .mode-filter-actions button { border: 0; background: transparent; color: var(--green); padding: 3px 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .mode-filter-options { display: grid; grid-template-columns: repeat(6, minmax(100px, 1fr)); gap: 5px 12px; max-height: 112px; overflow-y: auto; padding: 10px 12px 12px; }
+    .mode-filter-option { display: flex; align-items: flex-start; gap: 7px; color: #364b42; font-size: 11px; line-height: 1.35; cursor: pointer; }
+    .mode-filter-option input { flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--green); }
+    .mode-chart-toolbar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 4px 0 10px; }
+    .mode-chart-toolbar h3 { margin: 0; }
+    .mode-stat-selector { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; color: #364b42; font-size: 12px; }
+    .mode-stat-selector legend { margin-bottom: 7px; color: var(--green); font-weight: 700; }
+    .mode-stat-selector label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .mode-chart-status { color: #728078; font-size: 11px; }
+    .mode-chart-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+    #mode-chart { display: block; width: 100%; min-width: 760px; height: 440px; }
+    .mode-chart-grid { stroke: #e1e7e2; stroke-width: 1; }
+    .mode-chart-axis { fill: #64746b; font-size: 11px; }
+    .mode-chart-label { fill: #364b42; font-size: 11px; font-weight: 700; }
+    .mode-chart-line { fill: none; stroke-width: 2.5; }
+    .mode-chart-edge { stroke: transparent; stroke-width: 14; cursor: crosshair; pointer-events: stroke; }
+    .mode-chart-point { fill: #fff; stroke-width: 2; cursor: pointer; }
+    .mode-chart-inflation-line { fill: none; stroke: #111827; stroke-width: 5; stroke-dasharray: 10 6; stroke-linecap: round; stroke-linejoin: round; }
+    .mode-chart-inflation-point { fill: #fff; stroke: #111827; stroke-width: 3; cursor: pointer; }
+    .mode-chart-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .mode-chart-legend li { display: flex; align-items: center; gap: 6px; color: #364b42; font-size: 11px; }
+    .mode-chart-legend-swatch { width: 24px; border-top: 3px solid currentColor; }
+    .mode-chart-empty { color: #728078; font-size: 12px; text-align: center; }
+    .mode-data-table { min-width: 620px; }
+    .mode-data-table th:nth-child(n+4), .mode-data-table td:nth-child(n+4) { text-align: right; }
+    .mode-tooltip { position: fixed; z-index: 30; max-width: 280px; border: 1px solid #cbd7cf; border-top: 3px solid var(--green); border-radius: 4px; background: #fff; box-shadow: 0 10px 28px rgb(31 48 45 / 18%); padding: 8px 10px; color: #364b42; font-size: 11px; pointer-events: none; }
+    .mode-tooltip[hidden] { display: none; }
+    .career-view-tabs { display: flex; gap: 8px; margin: 0 20px 18px; border-bottom: 1px solid var(--line); }
+    .career-view-tab { min-height: 42px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #64746b; font: inherit; font-weight: 700; cursor: pointer; }
+    .career-view-tab[aria-selected="true"] { border-bottom-color: var(--green); color: var(--green); }
+    .career-view-tab:focus-visible { outline: 2px solid var(--coral); outline-offset: -2px; }
+    @media (max-width: 760px) {
+      .mode-evolution-filters { grid-template-columns: 1fr; }
+      .mode-filter-options { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 180px; }
+      #mode-chart { min-width: 680px; }
+    }
     @media (max-width: 760px) {
       .topbar-inner { height: 58px; }
       .results-heading { align-items: flex-start; flex-direction: column; }
@@ -179,6 +220,7 @@
   <script defer src="js/classificacao-concurso.js?v=20261208-2"></script>
   <script defer src="js/controlador-site.js?v=20261214-9"></script>
   <script defer src="js/metricas-tempo-real.js?v=20261116-2"></script>
+  <script defer src="js/evolucao-modas.js?v=20261225-2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -233,6 +275,11 @@
           </div>
           <div id="career-graph" hidden>
             <div class="breakdown-heading"><div><p class="kicker">EVOLUÇÃO NA CARREIRA</p><h2 id="career-graph-title">Remuneração líquida estimada</h2></div><span>VALORES EM R$</span></div>
+            <div class="career-view-tabs" role="tablist" aria-label="Visualizações da evolução">
+              <button class="career-view-tab" type="button" role="tab" id="tab-career-current" aria-controls="career-current-view" aria-selected="true">Remuneração atual</button>
+              <button class="career-view-tab" type="button" role="tab" id="tab-mode-evolution" aria-controls="career-mode-view" aria-selected="false" tabindex="-1">Remuneração x Inflação</button>
+            </div>
+            <div id="career-current-view" role="tabpanel" aria-labelledby="tab-career-current">
             <div class="career-graph-body">
               <div id="career-tooltip" class="career-tooltip" role="tooltip" hidden>
                 <div class="career-tooltip-header"><strong id="career-tooltip-career"></strong><span id="career-tooltip-context"></span></div>
@@ -261,6 +308,39 @@
                   <table><caption>Remuneração líquida mensal estimada em R$</caption><thead id="career-values-head"></thead><tbody id="career-evolution-values"></tbody></table>
                 </div>
               </details>
+            </div>
+            </div>
+            <div id="career-mode-view" role="tabpanel" aria-labelledby="tab-mode-evolution" hidden>
+              <div class="mode-chart-toolbar"><h3 id="mode-chart-title">Evolução da moda por ano e mês</h3><span class="mode-chart-status" id="mode-chart-status" role="status"></span></div>
+              <fieldset class="mode-stat-selector">
+                <legend>Estatística</legend>
+                <label><input type="radio" name="mode-stat" value="moda" checked>Moda</label>
+                <label><input type="radio" name="mode-stat" value="media">Média</label>
+              </fieldset>
+              <div class="mode-evolution-filters">
+                <fieldset class="mode-filter-box">
+                  <legend>Verbas</legend>
+                  <div class="mode-filter-actions"><button type="button" id="mode-verbas-all">Marcar todas</button><button type="button" id="mode-verbas-none">Limpar</button></div>
+                  <div class="mode-filter-options" id="mode-verbas-options"></div>
+                </fieldset>
+                <fieldset class="mode-filter-box">
+                  <legend>Classes / Faixas</legend>
+                  <div class="mode-filter-actions"><button type="button" id="mode-classes-all">Marcar todas</button><button type="button" id="mode-classes-none">Limpar</button></div>
+                  <div class="mode-filter-options" id="mode-classes-options"></div>
+                </fieldset>
+              </div>
+              <div class="mode-chart-scroll" tabindex="0" aria-label="Gráfico da evolução das modas">
+                <svg id="mode-chart" viewBox="0 0 1000 440" role="img" aria-label="Gráfico de linhas da evolução das modas"></svg>
+              </div>
+              <ul class="mode-chart-legend" id="mode-chart-legend"></ul>
+              <details class="career-values">
+                <summary>Exibir dados do gráfico</summary>
+                <div class="table-scroll" tabindex="0" aria-label="Tabela dos dados exibidos no gráfico">
+                  <table class="mode-data-table"><thead><tr><th scope="col">ANO/MÊS</th><th scope="col">VERBA</th><th scope="col">CLASSE / FAIXA</th><th scope="col">VALOR</th></tr></thead><tbody id="mode-data-body"></tbody></table>
+                </div>
+              </details>
+              <div class="mode-tooltip" id="mode-tooltip" role="tooltip" hidden></div>
+              <p class="positions-note">Fonte: CSV consolidado de consulta de vencimentos. A série representa a moda de cada valor dentro da combinação de ano/mês, classe/faixa e verba. .</p>
             </div>
           </div>
         </section>

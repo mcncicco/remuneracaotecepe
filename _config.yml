@@ -5,6 +5,9 @@ exclude:
   - README.md
   - "*.md"
   - csv
+  - csv_tranparencia
+  - csv_tranparencia_vencimentos
+  - csv_tranparencia_indenizatorio
   - package-lock.json
   - package.json
   - pdf

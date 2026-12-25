@@ -9,6 +9,9 @@
 /csv/sc_csv_*.csv
 /pdf/*.pdf
 /csv/resultado-final-reaplicacao-2025.csv
+/csv_tranparencia/
+/csv_tranparencia_vencimentos/
+/csv_tranparencia_indenizatorio/
 /node_modules/
 /__pycache__/
 *.py[cod]
